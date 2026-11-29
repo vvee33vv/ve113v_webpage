@@ -471,7 +471,7 @@
   })();
 </script></div>
 <!-- 吉祥物 -->
-<div id="Html9" style="position:absolute;left:1415px;top:194px;width:572px;height:502px;z-index:42">
+<div id="Html9" style="position:absolute;left:1415px;top:194px;width:572px;height:502px;visibility:hidden;z-index:42">
 <!-- ================= 互动角色对话模块 ================= -->
 
 <div id="de-wrapper">
@@ -714,26 +714,25 @@ document.onmousedown = function md(e)
 }
 </script>
 </div>
-<!-- 湍流背景动效脚本（完美无重影版） -->
+<!-- 湍流背景动效脚本（极慢横向流动·原图尺寸版） -->
 <script>
 (function() {
   if (document.getElementById('js-bg-wrapper')) return;
 
-  // 1. 移除 body 原背景，避免干扰
+  // 1. 移除 body 原背景
   document.body.style.backgroundImage = 'none';
   document.body.style.backgroundColor = '#FFFFFF';
 
-  // 2. 创建裁剪容器（保证只显示视口内部）
+  // 2. 创建裁剪容器
   var wrapper = document.createElement('div');
   wrapper.id = 'js-bg-wrapper';
   wrapper.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -9999; pointer-events: none; overflow: hidden; background-color: #FFF;';
 
-  // 3. 创建滤镜层（向四周外扩 100px 预留形变空间）
+  // 3. 创建滤镜层（保持原始尺寸）
   var filterLayer = document.createElement('div');
-  // 核心对齐：left:-100px，同时 background-position: 100px，使得图案坐标系与屏幕(0,0)完全重合
   filterLayer.style.cssText = 'position: absolute; left: -100px; top: -100px; width: calc(100% + 200px); height: calc(100% + 200px); ' +
     'background-image: url("images/BG.png"); background-repeat: repeat; background-position: 100px 100px; ' +
-    'filter: url(#js-water-flow); -webkit-filter: url(#js-water-flow); will-change: filter;';
+    'filter: url(#js-water-flow); -webkit-filter: url(#js-water-flow);';
 
   wrapper.appendChild(filterLayer);
 
@@ -744,7 +743,6 @@ document.onmousedown = function md(e)
   
   var defs = document.createElementNS(svgNS, "defs");
   var filter = document.createElementNS(svgNS, "filter");
-  // 给滤镜留足计算区域
   filter.setAttribute("id", "js-water-flow");
   filter.setAttribute("x", "-20%");
   filter.setAttribute("y", "-20%");
@@ -752,36 +750,21 @@ document.onmousedown = function md(e)
   filter.setAttribute("height", "140%");
   filter.setAttribute("color-interpolation-filters", "sRGB");
 
-  // 生成湍流
+  // 生成湍流（固定频率，防止画面抖动）
   var turbulence = document.createElementNS(svgNS, "feTurbulence");
   turbulence.setAttribute("type", "fractalNoise");
-  turbulence.setAttribute("baseFrequency", "0.008 0.012"); // 噪声频率
-  turbulence.setAttribute("numOctaves", "2");
+  turbulence.setAttribute("baseFrequency", "0.012 0.010"); 
+  turbulence.setAttribute("numOctaves", "1"); 
   turbulence.setAttribute("seed", "5");
   turbulence.setAttribute("result", "noise");
-
-  var anim1 = document.createElementNS(svgNS, "animate");
-  anim1.setAttribute("attributeName", "baseFrequency");
-  anim1.setAttribute("dur", "25s");
-  anim1.setAttribute("values", "0.008 0.012;0.014 0.008;0.008 0.012");
-  anim1.setAttribute("repeatCount", "indefinite");
-  turbulence.appendChild(anim1);
 
   // 施加位移
   var displacement = document.createElementNS(svgNS, "feDisplacementMap");
   displacement.setAttribute("in", "SourceGraphic");
   displacement.setAttribute("in2", "noise");
-  displacement.setAttribute("scale", "24"); // 扭曲幅度
+  displacement.setAttribute("scale", "24"); 
   displacement.setAttribute("xChannelSelector", "R");
   displacement.setAttribute("yChannelSelector", "G");
-  displacement.setAttribute("result", "displaced");
-
-  var anim2 = document.createElementNS(svgNS, "animate");
-  anim2.setAttribute("attributeName", "scale");
-  anim2.setAttribute("dur", "18s");
-  anim2.setAttribute("values", "16;30;16");
-  anim2.setAttribute("repeatCount", "indefinite");
-  displacement.appendChild(anim2);
 
   filter.appendChild(turbulence);
   filter.appendChild(displacement);
@@ -791,6 +774,21 @@ document.onmousedown = function md(e)
   // 5. 插入 DOM
   document.body.insertBefore(wrapper, document.body.firstChild);
   document.body.insertBefore(svg, document.body.firstChild);
+
+  // 6. 极慢匀速横向平移
+  var posX = 100;
+  var speedX = 0.1; // 【已修改】降到 0.1，速度大幅减慢
+
+  function animate() {
+    posX += speedX; 
+    
+    // Y 轴固定为 100px，只让 X 轴动
+    filterLayer.style.backgroundPosition = posX + 'px 100px';
+    
+    requestAnimationFrame(animate);
+  }
+  
+  requestAnimationFrame(animate);
 })();
 </script><!-- 禁止图片拖动脚本 -->
 <script>
