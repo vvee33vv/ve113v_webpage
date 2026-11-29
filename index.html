@@ -324,7 +324,7 @@
 <div id="wb_Heading7" style="position:absolute;left:518px;top:256px;width:1318px;height:142px;z-index:40;">
 <h1 id="Heading7">你好呀，我是VE113V，这是我的个人网站呀，我基本在用这里放置我的个人作品和各种奇怪的东西，你也可以把这里当作我的主要活动网站呀 :><br><br>这个网站目前还在施工状态，我计划年底完成主要网页的制作，这样这个网页就算真正运作起来啦！</h1></div>
 <!-- 吉祥物 -->
-<div id="Html9" style="position:absolute;left:1458px;top:194px;width:465px;height:419px;z-index:41">
+<div id="Html9" style="position:absolute;left:1596px;top:65px;width:324px;height:264px;z-index:41">
 <!-- ================= 互动角色对话模块 ================= -->
 
 <div id="de-wrapper">
@@ -334,8 +334,8 @@
       <div id="de-choices"></div>
     </div>
     <div id="de-character">
-      <img id="char-img-a" src="" style="position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: auto; cursor: pointer; visibility: hidden; z-index: 1;">
-      <img id="char-img-b" src="" style="position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: auto; cursor: pointer; visibility: hidden; z-index: 1;">
+      <img id="char-img-a" src="" style="visibility: hidden;">
+      <img id="char-img-b" src="" style="visibility: hidden;">
     </div>
   </div>
 </div>
@@ -347,14 +347,14 @@
 
     const assets = {
     "charSize": 700,
-    "dialogTopPx": 130,
-    "dialogWidthPx": 400,
-    "dialogOffsetX": -5,
+    "dialogGapPx": -500,
+    "dialogWidthPx": 270,
+    "dialogOffsetX": -10,
     "imgIdle": "images/静止idle.png",
     "imgAppear": "images/出现.gif",
     "imgTalk": "images/讲话.gif",
     "imgDisappear": "images/消失.gif",
-    "imgIdleGone": "images/消失idle.png",
+    "imgIdleGone": "images/静止.png",
     "durAppear": 1000,
     "durDisappear": 1000
 };
@@ -407,7 +407,7 @@
     const choicesEl = document.getElementById('de-choices');
     
     let isImgAActive = true;
-    let runtimeNode = "start"; // 导出后统一使用 runtimeNode
+    let runtimeNode = "start"; 
     let state = 'gone'; 
     let typewriterTimer, appearTimer, disappearTimer, autoEndTimer;
 
@@ -439,8 +439,10 @@
       isImgAActive = true;
     }
 
-    const handleCharClick = (e) => {
-      e.stopPropagation();
+    imgA.addEventListener('click', handleCharClick);
+    imgB.addEventListener('click', handleCharClick);
+
+    function handleCharClick() {
       if (state !== 'gone' && state !== 'disappearing') return;
 
       clearTimeout(disappearTimer);
@@ -454,14 +456,11 @@
         setCharImage(assets.imgTalk);
         startDialog();
       }, assets.durAppear);
-    };
-
-    imgA.addEventListener('click', handleCharClick);
-    imgB.addEventListener('click', handleCharClick);
+    }
 
     function startDialog() {
       dialogBox.classList.add('show'); 
-      runtimeNode = "start"; // 强制从头开始
+      runtimeNode = "start"; 
       requestAnimationFrame(() => {
         renderNode(runtimeNode);
       });
@@ -474,7 +473,7 @@
       clearTimeout(disappearTimer);
       disappearTimer = setTimeout(() => {
         state = 'gone';
-        setCharImage(assets.imgIdleGone);
+        setCharImage(assets.imgIdleGone); 
       }, assets.durDisappear);
     }
 
@@ -493,7 +492,7 @@
           i++;
         } else {
           clearInterval(typewriterTimer);
-          setCharImage(assets.imgIdle);
+          setCharImage(assets.imgIdle); 
           state = 'idle';
           renderChoices(node);
         }
@@ -511,10 +510,8 @@
         const btn = document.createElement('button');
         btn.className = 'de-choice-btn';
         btn.innerText = choice.text;
-        btn.onclick = (e) => {
-          e.stopPropagation(); 
+        btn.onclick = () => {
           const nextId = choice.next ? choice.next.trim() : "";
-          
           if (nextId && storyData[nextId]) {
             runtimeNode = nextId;
             if (state === 'idle') {
@@ -532,7 +529,7 @@
 
     initImages();
     state = 'gone';
-    setCharImage(assets.imgIdleGone);
+    setCharImage(assets.imgIdleGone); 
   })();
 </script>
 <!-- ================= 互动角色对话模块结束 ================= --></div>
