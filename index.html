@@ -346,9 +346,9 @@
 
     const assets = {
     "charSize": 700,
-    "dialogTopPx": 120,
+    "dialogTopPx": 130,
     "dialogWidthPx": 400,
-    "dialogOffsetX": -40,
+    "dialogOffsetX": -30,
     "imgIdle": "images/静止idle.png",
     "imgAppear": "images/出现.gif",
     "imgTalk": "images/讲话.gif",
@@ -358,29 +358,19 @@
     "durDisappear": 1000
 };
     const storyData = {
-    "66": {
-        "text": ";P",
+    "666": {
+        "text": "你想要了解什么？",
         "choices": [
             {
-                "text": ">勒紫",
-                "next": ""
-            }
-        ]
-    },
-    "111": {
-        "text": "我哪儿知道",
-        "choices": [
+                "text": ">关于这个网站",
+                "next": "landscape"
+            },
             {
-                "text": ">fvv",
-                "next": "66"
-            }
-        ]
-    },
-    "222": {
-        "text": "我是吉祥物",
-        "choices": [
+                "text": ">你是谁？",
+                "next": "selfie"
+            },
             {
-                "text": ">行吧",
+                "text": ">你可以滚了。",
                 "next": ""
             }
         ]
@@ -390,14 +380,32 @@
         "choices": [
             {
                 "text": ">关于这个网站",
-                "next": "111"
+                "next": "landscape"
             },
             {
                 "text": ">你是谁？",
-                "next": "222"
+                "next": "selfie"
             },
             {
                 "text": ">你可以滚了。",
+                "next": ""
+            }
+        ]
+    },
+    "landscape": {
+        "text": "我哪儿知道",
+        "choices": [
+            {
+                "text": ">和一位。",
+                "next": "666"
+            }
+        ]
+    },
+    "selfie": {
+        "text": "我是吉祥物",
+        "choices": [
+            {
+                "text": ">行吧",
                 "next": ""
             }
         ]
@@ -460,13 +468,8 @@
     });
 
     function startDialog() {
-      if (dialogBox.classList.contains('show')) {
-        dialogBox.classList.remove('show');
-        void dialogBox.offsetWidth; 
-      }
-      
       dialogBox.classList.add('show'); 
-      currentNode = "start"; // 导出后，用户点击永远从初始节点开始
+      currentNode = "start"; 
       requestAnimationFrame(() => {
         renderNode(currentNode);
       });
