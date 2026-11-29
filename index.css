@@ -1113,83 +1113,49 @@ input, textarea {
   }
 
   #de-wrapper {
-    width: 100%; 
-    display: flex; justify-content: center; align-items: center;
-    font-family: Arial, sans-serif; position: relative;
-    padding: 20px 0; 
+    width: 100%; display: flex; justify-content: center; align-items: center;
+    font-family: Arial, sans-serif; position: relative; padding: 20px 0; 
   }
   
   #de-char-container {
-    position: relative;
-    width: 700px; height: 700px;
-    display: flex; justify-content: center; align-items: flex-end;
-    margin: 0 auto; 
+    position: relative; width: 700px; height: 700px;
+    display: flex; justify-content: center; align-items: flex-end; margin: 0 auto; 
   }
   
   #de-character {
-    width: 100%; height: 100%; 
-    position: relative; cursor: pointer; z-index: 2;
+    width: 100%; height: 100%; position: relative; z-index: 2;
   }
   
-  /* 对话框九宫格背景 —— 去掉所有动画，直接显示 */
   #de-dialog-box {
-    position: absolute; 
-    top: 130px; 
-    left: 50%;
-    transform: translate(-50%, 0); /* 仅保留居中定位 */
-    width: 400px; 
-    margin-left: -30px; 
-    
+    position: absolute; top: 130px; left: 50%;
+    transform: translate(-50%, 0); 
+    width: 400px; margin-left: -5px; 
     border: 35px solid transparent; 
     border-image: url('images/bubble.png') 35 fill stretch;
-    background-color: transparent; 
-    padding: 0; 
-    
-    display: none; /* 默认隐藏 */
-    z-index: 10;
+    background-color: transparent; padding: 0; 
+    display: none; z-index: 10;
   }
   
-  #de-dialog-box.show { 
-    display: block; /* 出现时直接显示，无过渡 */
-  }
-
+  #de-dialog-box.show { display: block; }
   #de-dialog-box::after, #de-dialog-box::before { display: none; }
 
   #de-text { 
     font-family: 'Uranus Pixel 11Px', monospace;
-    font-size: 18px; 
-    line-height: 1.8; 
-    color: #8B1B0D; 
-    font-weight: normal; 
-    -webkit-font-smoothing: none; 
-    padding: 10px 15px; 
+    font-size: 18px; line-height: 1.8; color: #8B1B0D; font-weight: normal; 
+    -webkit-font-smoothing: none; padding: 10px 15px; 
   }
   
   #de-choices { 
-    margin-top: 5px; 
-    display: flex; 
-    flex-direction: column; 
-    align-items: flex-start;
-    gap: 6px; 
-    padding: 0 15px 15px 15px;
+    margin-top: 5px; display: flex; flex-direction: column; align-items: flex-start;
+    gap: 6px; padding: 0 15px 15px 15px;
   }
   
   .de-choice-btn {
     font-family: 'Uranus Pixel 11Px', monospace;
-    display: inline-block; 
-    background: transparent;
-    color: #8B1B0D; 
-    border: none;
-    border-radius: 0; 
-    padding: 0; 
-    margin: 0;
-    font-size: 18px; 
-    font-weight: normal; 
-    -webkit-font-smoothing: none;
-    cursor: pointer; 
-    text-align: left; 
-    transition: none; 
-    line-height: 1.8; 
+    display: inline-block; background: transparent; color: #8B1B0D; 
+    border: none; border-radius: 0; padding: 0; margin: 0; font-size: 18px; 
+    font-weight: normal; -webkit-font-smoothing: none;
+    cursor: pointer; text-align: left; transition: none; line-height: 1.8; 
   }
   
   .de-choice-btn:hover {
