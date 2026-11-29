@@ -714,7 +714,7 @@ document.onmousedown = function md(e)
 }
 </script>
 </div>
-<!-- 湍流背景动效脚本（极慢横向流动·原图尺寸版） -->
+<!-- 湍流背景动效脚本（平缓横向流动·原图尺寸版） -->
 <script>
 (function() {
   if (document.getElementById('js-bg-wrapper')) return;
@@ -775,9 +775,9 @@ document.onmousedown = function md(e)
   document.body.insertBefore(wrapper, document.body.firstChild);
   document.body.insertBefore(svg, document.body.firstChild);
 
-  // 6. 极慢匀速横向平移
+  // 6. 平缓匀速横向平移
   var posX = 100;
-  var speedX = 0.1; // 【已修改】降到 0.1，速度大幅减慢
+  var speedX = 0.2; // 【已调整】比之前稍微快一点点，保持匀速
 
   function animate() {
     posX += speedX; 
