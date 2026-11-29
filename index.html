@@ -323,155 +323,8 @@
 <img src="images/stamp.png" id="Image20" alt=""></div>
 <div id="wb_Heading7" style="position:absolute;left:518px;top:256px;width:1318px;height:142px;z-index:40;">
 <h1 id="Heading7">你好呀，我是VE113V，这是我的个人网站呀，我基本在用这里放置我的个人作品和各种奇怪的东西，你也可以把这里当作我的主要活动网站呀 :><br><br>这个网站目前还在施工状态，我计划年底完成主要网页的制作，这样这个网页就算真正运作起来啦！</h1></div>
-<!-- PIN -->
-<div id="Html8" style="position:absolute;left:535px;top:436px;width:181px;height:177px;z-index:41">
-
-<!-- 拖拽部件结构 -->
-<div id="pin-wrapper">
-  <div id="my-drag-pin">
-    
-    <div id="pin-inner">
-      <img id="pin-bg-img" class="pin-bg" src="images/movepin1.png" alt="pin">
-      <div class="pin-text">
-        <div>★做自我介绍网页</div>
-        <div>★睡大觉</div>
-        <div>★活着</div>
-        <div>★保持活着</div>
-      </div>
-    </div>
-    
-  </div>
-</div>
-
-<script>
-  (function() {
-    if (window.__pinDragInitialized) return;
-    window.__pinDragInitialized = true;
-
-    var pin = document.getElementById('my-drag-pin');
-    var pinInner = document.getElementById('pin-inner');
-    var bgImg = document.getElementById('pin-bg-img');
-    var isDragging = false;
-    var startX, startY;
-    
-    // 物理摇摆变量
-    var angle = 0;          
-    var angularVel = 0;     
-    var lastX = 0;          
-    var targetAngle = 0;    
-    
-    // 物理参数
-    var stiffness = 0.08;    // 弹簧硬度（稍微调软了一点，摇晃更明显）
-    var damping = 0.82;      // 阻尼摩擦（越小停得越快）
-    var maxAngle = 15;       // 最大倾斜角度
-    
-    function getPos(e) {
-      if (e.touches && e.touches.length > 0) {
-        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      }
-      return { x: e.clientX, y: e.clientY };
-    }
-
-    function startDrag(e) {
-      var pos = getPos(e);
-      isDragging = true;
-      lastX = pos.x; 
-
-      var rect = pin.getBoundingClientRect();
-      pin.style.position = 'fixed';
-      pin.style.width = rect.width + 'px';
-      pin.style.height = rect.height + 'px';
-      pin.style.left = rect.left + 'px';
-      pin.style.top = rect.top + 'px';
-
-      startX = pos.x - rect.left;
-      startY = pos.y - rect.top;
-
-      bgImg.src = 'images/movepin2.png';
-      pin.classList.add('dragging');
-      
-      // 启动物理渲染循环
-      requestAnimationFrame(renderSwing);
-      
-      if (e.cancelable) e.preventDefault();
-    }
-
-    function doDrag(e) {
-      if (!isDragging) return;
-      var pos = getPos(e);
-
-      // 计算瞬时拖动速度
-      var vx = pos.x - lastX;
-      lastX = pos.x;
-
-      // 速度映射为目标倾斜角度
-      targetAngle = vx * 0.8;
-      
-      if (targetAngle > maxAngle) targetAngle = maxAngle;
-      if (targetAngle < -maxAngle) targetAngle = -maxAngle;
-
-      // 边界限制
-      var newLeft = pos.x - startX;
-      var newTop = pos.y - startY;
-      var winWidth = window.innerWidth;
-      var winHeight = window.innerHeight;
-      var pinWidth = pin.offsetWidth;
-      var pinHeight = pin.offsetHeight;
-
-      if (newLeft < 0) newLeft = 0;
-      if (newLeft > winWidth - pinWidth) newLeft = winWidth - pinWidth;
-      if (newTop < 0) newTop = 0;
-      if (newTop > winHeight - pinHeight) newTop = winHeight - pinHeight;
-
-      pin.style.left = newLeft + 'px';
-      pin.style.top = newTop + 'px';
-
-      if (e.cancelable) e.preventDefault();
-    }
-
-    function stopDrag() {
-      if (!isDragging) return;
-      isDragging = false;
-      bgImg.src = 'images/movepin1.png';
-      pin.classList.remove('dragging');
-      targetAngle = 0; 
-    }
-    
-    // 核心：物理弹簧渲染循环
-    function renderSwing() {
-      // 当完全静止且没有拖拽时，停止循环
-      if (!isDragging && Math.abs(angle) < 0.05 && Math.abs(angularVel) < 0.05 && Math.abs(targetAngle) < 0.05) {
-        angle = 0;
-        pinInner.style.transform = `rotate(0deg)`;
-        return;
-      }
-
-      // 【核心修复】：让目标角度每帧自动衰减。
-      // 这样即使你鼠标按住不动（不触发 doDrag），纸张也会自动回正。
-      targetAngle *= 0.85;
-
-      // 弹簧物理公式
-      angularVel += (targetAngle - angle) * stiffness;
-      angularVel *= damping;
-      angle += angularVel;
-
-      pinInner.style.transform = `rotate(${angle}deg)`;
-
-      requestAnimationFrame(renderSwing);
-    }
-
-    pin.addEventListener('mousedown', startDrag);
-    document.addEventListener('mousemove', doDrag);
-    document.addEventListener('mouseup', stopDrag);
-
-    pin.addEventListener('touchstart', startDrag, { passive: false });
-    document.addEventListener('touchmove', doDrag, { passive: false });
-    document.addEventListener('touchend', stopDrag);
-    document.addEventListener('touchcancel', stopDrag);
-  })();
-</script></div>
 <!-- 吉祥物 -->
-<div id="Html9" style="position:absolute;left:1415px;top:194px;width:572px;height:502px;z-index:42">
+<div id="Html9" style="position:absolute;left:1415px;top:194px;width:572px;height:502px;z-index:41">
 <!-- ================= 互动角色对话模块 ================= -->
 
 <div id="de-wrapper">
@@ -689,6 +542,153 @@
   })();
 </script>
 <!-- ================= 互动角色对话模块结束 ================= --></div>
+<!-- PIN -->
+<div id="Html8" style="position:absolute;left:535px;top:436px;width:181px;height:177px;z-index:42">
+
+<!-- 拖拽部件结构 -->
+<div id="pin-wrapper">
+  <div id="my-drag-pin">
+    
+    <div id="pin-inner">
+      <img id="pin-bg-img" class="pin-bg" src="images/movepin1.png" alt="pin">
+      <div class="pin-text">
+        <div>★做自我介绍网页</div>
+        <div>★睡大觉</div>
+        <div>★活着</div>
+        <div>★保持活着</div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<script>
+  (function() {
+    if (window.__pinDragInitialized) return;
+    window.__pinDragInitialized = true;
+
+    var pin = document.getElementById('my-drag-pin');
+    var pinInner = document.getElementById('pin-inner');
+    var bgImg = document.getElementById('pin-bg-img');
+    var isDragging = false;
+    var startX, startY;
+    
+    // 物理摇摆变量
+    var angle = 0;          
+    var angularVel = 0;     
+    var lastX = 0;          
+    var targetAngle = 0;    
+    
+    // 物理参数
+    var stiffness = 0.08;    // 弹簧硬度（稍微调软了一点，摇晃更明显）
+    var damping = 0.82;      // 阻尼摩擦（越小停得越快）
+    var maxAngle = 15;       // 最大倾斜角度
+    
+    function getPos(e) {
+      if (e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function startDrag(e) {
+      var pos = getPos(e);
+      isDragging = true;
+      lastX = pos.x; 
+
+      var rect = pin.getBoundingClientRect();
+      pin.style.position = 'fixed';
+      pin.style.width = rect.width + 'px';
+      pin.style.height = rect.height + 'px';
+      pin.style.left = rect.left + 'px';
+      pin.style.top = rect.top + 'px';
+
+      startX = pos.x - rect.left;
+      startY = pos.y - rect.top;
+
+      bgImg.src = 'images/movepin2.png';
+      pin.classList.add('dragging');
+      
+      // 启动物理渲染循环
+      requestAnimationFrame(renderSwing);
+      
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function doDrag(e) {
+      if (!isDragging) return;
+      var pos = getPos(e);
+
+      // 计算瞬时拖动速度
+      var vx = pos.x - lastX;
+      lastX = pos.x;
+
+      // 速度映射为目标倾斜角度
+      targetAngle = vx * 0.8;
+      
+      if (targetAngle > maxAngle) targetAngle = maxAngle;
+      if (targetAngle < -maxAngle) targetAngle = -maxAngle;
+
+      // 边界限制
+      var newLeft = pos.x - startX;
+      var newTop = pos.y - startY;
+      var winWidth = window.innerWidth;
+      var winHeight = window.innerHeight;
+      var pinWidth = pin.offsetWidth;
+      var pinHeight = pin.offsetHeight;
+
+      if (newLeft < 0) newLeft = 0;
+      if (newLeft > winWidth - pinWidth) newLeft = winWidth - pinWidth;
+      if (newTop < 0) newTop = 0;
+      if (newTop > winHeight - pinHeight) newTop = winHeight - pinHeight;
+
+      pin.style.left = newLeft + 'px';
+      pin.style.top = newTop + 'px';
+
+      if (e.cancelable) e.preventDefault();
+    }
+
+    function stopDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      bgImg.src = 'images/movepin1.png';
+      pin.classList.remove('dragging');
+      targetAngle = 0; 
+    }
+    
+    // 核心：物理弹簧渲染循环
+    function renderSwing() {
+      // 当完全静止且没有拖拽时，停止循环
+      if (!isDragging && Math.abs(angle) < 0.05 && Math.abs(angularVel) < 0.05 && Math.abs(targetAngle) < 0.05) {
+        angle = 0;
+        pinInner.style.transform = `rotate(0deg)`;
+        return;
+      }
+
+      // 【核心修复】：让目标角度每帧自动衰减。
+      // 这样即使你鼠标按住不动（不触发 doDrag），纸张也会自动回正。
+      targetAngle *= 0.85;
+
+      // 弹簧物理公式
+      angularVel += (targetAngle - angle) * stiffness;
+      angularVel *= damping;
+      angle += angularVel;
+
+      pinInner.style.transform = `rotate(${angle}deg)`;
+
+      requestAnimationFrame(renderSwing);
+    }
+
+    pin.addEventListener('mousedown', startDrag);
+    document.addEventListener('mousemove', doDrag);
+    document.addEventListener('mouseup', stopDrag);
+
+    pin.addEventListener('touchstart', startDrag, { passive: false });
+    document.addEventListener('touchmove', doDrag, { passive: false });
+    document.addEventListener('touchend', stopDrag);
+    document.addEventListener('touchcancel', stopDrag);
+  })();
+</script></div>
 <div style="z-index:43">
 <script>
 var disabled_message = "";
