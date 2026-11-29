@@ -323,8 +323,223 @@
 <img src="images/stamp.png" id="Image20" alt=""></div>
 <div id="wb_Heading7" style="position:absolute;left:518px;top:256px;width:1318px;height:142px;z-index:40;">
 <h1 id="Heading7">你好呀，我是VE113V，这是我的个人网站呀，我基本在用这里放置我的个人作品和各种奇怪的东西，你也可以把这里当作我的主要活动网站呀 :><br><br>这个网站目前还在施工状态，我计划年底完成主要网页的制作，这样这个网页就算真正运作起来啦！</h1></div>
+<div id="Html9" style="position:absolute;left:1434px;top:195px;width:566px;height:503px;z-index:41">
+<!-- ================= 互动角色对话模块 ================= -->
+
+<div id="de-wrapper">
+  <div id="de-char-container">
+    <div id="de-dialog-box">
+      <div id="de-text"></div>
+      <div id="de-choices"></div>
+    </div>
+    <div id="de-character">
+      <img id="char-img-a" src="" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; pointer-events: none; visibility: hidden; z-index: 1;">
+      <img id="char-img-b" src="" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; pointer-events: none; visibility: hidden; z-index: 1;">
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    if (window.__de_initialized) return;
+    window.__de_initialized = true;
+
+    const assets = {
+    "charSize": 700,
+    "dialogTopPx": 120,
+    "dialogWidthPx": 400,
+    "dialogOffsetX": -40,
+    "imgIdle": "images/静止idle.png",
+    "imgAppear": "images/出现.gif",
+    "imgTalk": "images/讲话.gif",
+    "imgDisappear": "images/消失.gif",
+    "imgIdleGone": "images/消失idle.png",
+    "durAppear": 1000,
+    "durDisappear": 1000
+};
+    const storyData = {
+    "66": {
+        "text": ";P",
+        "choices": [
+            {
+                "text": ">勒紫",
+                "next": ""
+            }
+        ]
+    },
+    "111": {
+        "text": "我哪儿知道",
+        "choices": [
+            {
+                "text": ">fvv",
+                "next": "66"
+            }
+        ]
+    },
+    "222": {
+        "text": "我是吉祥物",
+        "choices": [
+            {
+                "text": ">行吧",
+                "next": ""
+            }
+        ]
+    },
+    "start": {
+        "text": "你想要了解什么？",
+        "choices": [
+            {
+                "text": ">关于这个网站",
+                "next": "111"
+            },
+            {
+                "text": ">你是谁？",
+                "next": "222"
+            },
+            {
+                "text": ">你可以滚了。",
+                "next": ""
+            }
+        ]
+    }
+};
+
+    const imgA = document.getElementById('char-img-a');
+    const imgB = document.getElementById('char-img-b');
+    const dialogBox = document.getElementById('de-dialog-box');
+    const textEl = document.getElementById('de-text');
+    const choicesEl = document.getElementById('de-choices');
+    
+    let isImgAActive = true;
+    let currentNode = "start";
+    let state = 'gone'; 
+    let typewriterTimer, appearTimer, disappearTimer, autoEndTimer;
+
+    function setCharImage(url) {
+      if (!url) return;
+      const loadImg = isImgAActive ? imgB : imgA;
+      const showImg = isImgAActive ? imgA : imgB;
+      
+      loadImg.onload = function() {
+        loadImg.style.zIndex = '2';
+        loadImg.style.visibility = 'visible';
+        showImg.style.zIndex = '1';
+        showImg.style.visibility = 'hidden';
+        isImgAActive = !isImgAActive;
+        loadImg.onload = null;
+      };
+      loadImg.src = ''; 
+      loadImg.src = url; 
+    }
+
+    [assets.imgIdle, assets.imgAppear, assets.imgTalk, assets.imgDisappear, assets.imgIdleGone].forEach(url => {
+      if(url) { const img = new Image(); img.src = url; }
+    });
+
+    function initImages() {
+      imgA.src = assets.imgIdleGone;
+      imgA.style.zIndex = '2';
+      imgA.style.visibility = 'visible';
+      isImgAActive = true;
+    }
+
+    document.getElementById('de-character').addEventListener('click', () => {
+      if (state !== 'gone' && state !== 'disappearing') return;
+
+      clearTimeout(disappearTimer);
+      clearTimeout(autoEndTimer);
+      state = 'appearing';
+      setCharImage(assets.imgAppear);
+
+      clearTimeout(appearTimer);
+      appearTimer = setTimeout(() => {
+        state = 'talking';
+        setCharImage(assets.imgTalk);
+        startDialog();
+      }, assets.durAppear);
+    });
+
+    function startDialog() {
+      if (dialogBox.classList.contains('show')) {
+        dialogBox.classList.remove('show');
+        void dialogBox.offsetWidth; 
+      }
+      
+      dialogBox.classList.add('show'); 
+      currentNode = "start"; // 导出后，用户点击永远从初始节点开始
+      requestAnimationFrame(() => {
+        renderNode(currentNode);
+      });
+    }
+
+    function endDialog() {
+      dialogBox.classList.remove('show');
+      state = 'disappearing';
+      setCharImage(assets.imgDisappear);
+      clearTimeout(disappearTimer);
+      disappearTimer = setTimeout(() => {
+        state = 'gone';
+        setCharImage(assets.imgIdleGone);
+      }, assets.durDisappear);
+    }
+
+    function renderNode(nodeId) {
+      const node = storyData[nodeId];
+      if (!node) return endDialog();
+
+      clearInterval(typewriterTimer);
+      let i = 0;
+      textEl.innerHTML = "";
+      choicesEl.innerHTML = "";
+
+      typewriterTimer = setInterval(() => {
+        if (i < node.text.length) {
+          textEl.innerHTML += node.text.charAt(i);
+          i++;
+        } else {
+          clearInterval(typewriterTimer);
+          setCharImage(assets.imgIdle);
+          state = 'idle';
+          renderChoices(node);
+        }
+      }, 50);
+    }
+
+    function renderChoices(node) {
+      if (!node.choices || node.choices.length === 0) {
+        clearTimeout(autoEndTimer);
+        autoEndTimer = setTimeout(endDialog, 2000);
+        return;
+      }
+      
+      node.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'de-choice-btn';
+        btn.innerText = choice.text;
+        btn.onclick = () => {
+          if (choice.next && storyData[choice.next]) {
+            currentNode = choice.next;
+            if (state === 'idle') {
+              state = 'talking';
+              setCharImage(assets.imgTalk);
+            }
+            renderNode(currentNode);
+          } else {
+            endDialog();
+          }
+        };
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    initImages();
+    state = 'gone';
+    setCharImage(assets.imgIdleGone);
+  })();
+</script>
+<!-- ================= 互动角色对话模块结束 ================= --></div>
 <!-- PIN -->
-<div id="Html8" style="position:absolute;left:1557px;top:616px;width:181px;height:177px;z-index:41">
+<div id="Html8" style="position:absolute;left:535px;top:436px;width:181px;height:177px;z-index:42">
 
 <!-- 拖拽部件结构 -->
 <div id="pin-wrapper">
@@ -470,7 +685,7 @@
     document.addEventListener('touchcancel', stopDrag);
   })();
 </script></div>
-<div style="z-index:42">
+<div style="z-index:43">
 <script>
 var disabled_message = "";
 document.oncontextmenu = function() 
