@@ -1107,6 +1107,64 @@ input, textarea {
     transform-origin: bottom center !important; 
     animation: bounce-anim 0.7s cubic-bezier(0.28, 0.84, 0.42, 1);
   }
+  #pin-wrapper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #my-drag-pin {
+    position: absolute;
+    width: 250px; 
+    height: 300px; 
+    
+    cursor: grab;
+    z-index: 99999;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #pin-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-origin: 50% 25px; 
+    will-change: transform; /* 开启硬件加速 */
+  }
+
+  #my-drag-pin img.pin-bg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  #my-drag-pin.dragging {
+    position: fixed; 
+    cursor: grabbing;
+    filter: drop-shadow(3px 3px 0px rgb(139, 27, 13));
+  }
+
+  .pin-text {
+    position: absolute;
+    top: 87px; 
+    left: 45px; 
+    right: 20px;
+    
+    font-family: 'Uranus Pixel 11Px', monospace; 
+    color: rgb(139, 27, 13); 
+    font-size: 22px; 
+    line-height: 50px; 
+    text-align: left; 
+    pointer-events: none;
+  }
+
+  .pin-text div {
+    display: block;
+  }
   @font-face {
     font-family: 'Uranus Pixel 11Px';
     src: url('fonts/UranusPixel11Px.ttf') format('truetype'); 
@@ -1197,61 +1255,3 @@ input, textarea {
     color: #F4F47B;
   }
 
-  #pin-wrapper {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  #my-drag-pin {
-    position: absolute;
-    width: 250px; 
-    height: 300px; 
-    
-    cursor: grab;
-    z-index: 99999;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  #pin-inner {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    transform-origin: 50% 25px; 
-    will-change: transform; /* 开启硬件加速 */
-  }
-
-  #my-drag-pin img.pin-bg {
-    width: 100%;
-    height: 100%;
-    display: block;
-    pointer-events: none;
-  }
-
-  #my-drag-pin.dragging {
-    position: fixed; 
-    cursor: grabbing;
-    filter: drop-shadow(3px 3px 0px rgb(139, 27, 13));
-  }
-
-  .pin-text {
-    position: absolute;
-    top: 87px; 
-    left: 45px; 
-    right: 20px;
-    
-    font-family: 'Uranus Pixel 11Px', monospace; 
-    color: rgb(139, 27, 13); 
-    font-size: 22px; 
-    line-height: 50px; 
-    text-align: left; 
-    pointer-events: none;
-  }
-
-  .pin-text div {
-    display: block;
-  }
