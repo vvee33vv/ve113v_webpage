@@ -4,8 +4,27 @@
 <meta charset="utf-8">
 <title>homepage</title>
 <link href="16.png" rel="icon" sizes="16x16" type="image/png">
-<link href="ve113vwebpage.css" rel="stylesheet">
+<link href="beifeng.css" rel="stylesheet">
 <link href="index.css" rel="stylesheet">
+<script src="jquery-3.7.1.min.js"></script>
+<script src="jquery-ui.min.js"></script>
+<script src="jquery.ui.effect-squares.min.js"></script>
+<script src="wb.slideshow.min.js"></script>
+<script>
+$(document).ready(function()
+{
+   $("#SlideShow1").slideshow(
+   {
+      interval: 5000,
+      type: 'random',
+      effect: 'swirl',
+      direction: '',
+      pagination: false,
+      easing: 'swing',
+      effectlength: 2000
+   });
+});
+</script>
 </head>
 <body>
 <div id="wb_Image1" style="position:absolute;left:0px;top:0px;width:503px;height:914px;z-index:0;">
@@ -173,20 +192,35 @@
   // ==========================================
   // ⚙️ 配置区：只需修改这里即可
   // ==========================================
-  var imageUrl = 'images/cursor.png'; // 【必填】你的自定义鼠标图片路径 (支持png/gif/svg)
-  var size = 32;                      // 图片显示大小 (px)
-  
-  // 偏移量：用来校准鼠标的“准心”。
-  // 默认设置为图片中心对准鼠标位置 (-50%, -50%)。
-  // 如果你的图片是箭头，想让箭头的左上角对准鼠标，请改成 translate(0, 0)。
+  var imageUrl = 'images/cursor.png';      // 默认鼠标图片
+  var clickImageUrl = 'images/click.png';  // 悬停在可点击位置时显示的图片
+  var size = 32;                           // 图片显示大小 (px)
+
   var offsetX = '-50%';
   var offsetY = '-50%';
-  
-  // 顺滑跟随：1 = 完全无延迟（最精准），0.2 = 有一定延迟感（更Q弹）。
-  var followSpeed = 0.6; 
+  var followSpeed = 0.6;
+
+  // 哪些元素算“可点击”，悬停时替换成 click.png
+  var clickableSelector = [
+    'a',
+    'button',
+    'input[type="submit"]',
+    'input[type="button"]',
+    'input[type="reset"]',
+    'select',
+    'summary',
+    'label',
+    '[role="button"]',
+    '.ui-button',
+    '.clickable'
+  ].join(',');
   // ==========================================
 
-  // 1. 隐藏系统默认鼠标
+  // 预加载 click 图，避免第一次悬停时闪一下
+  var preload = new Image();
+  preload.src = clickImageUrl;
+
+  // 1. 隐藏系统默认鼠标 + 注入样式
   var style= document.createElement('style');
   style.innerHTML = `
     * { cursor: none !important; }
@@ -196,23 +230,19 @@
       left: 0;
       width: ${size}px;
       height: ${size}px;
-      pointer-events: none; /* 确保不阻挡点击 */
-      z-index: 2147483647;  /* 保证在最顶层 */
+      pointer-events: none;
+      z-index: 2147483647;
       background-image: url('${imageUrl}');
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center;
+      transform: translate(${offsetX}, ${offsetY});
       transform-origin: center center;
-      transition: transform 0.1s ease-out;
       will-change: transform, left, top;
     }
-    /* 点击时的缩放反馈 */
-    #custom-image-cursor.clicking {
-      transform: translate(${offsetX}, ${offsetY}) scale(0.85);
-    }
-    /* 悬停在可点击按钮上时的放大反馈 */
+    /* 悬停在可点击元素上：完全替换成 click.png，cursor.png 被隐藏 */
     #custom-image-cursor.hovering {
-      transform: translate(${offsetX}, ${offsetY}) scale(1.15);
+      background-image: url('${clickImageUrl}');
     }
   `;
   document.head.appendChild(style);
@@ -220,8 +250,6 @@
   // 2. 创建自定义鼠标元素
   var cursor = document.createElement('div');
   cursor.id = 'custom-image-cursor';
-  // 初始化基础偏移
-  cursor.style.transform = `translate(${offsetX}, ${offsetY})`;
   document.body.appendChild(cursor);
 
   // 3. 鼠标位置追踪
@@ -237,7 +265,6 @@
 
   // 4. 平滑跟随动画
   function render() {
-    // 差值平滑计算
     cursorX += (mouseX - cursorX) * followSpeed;
     cursorY += (mouseY - cursorY) * followSpeed;
 
@@ -248,27 +275,33 @@
   }
   render();
 
-  // 5. 交互反馈：鼠标按下 / 松开
-  document.addEventListener('mousedown', function() {
-    cursor.classList.add('clicking');
-  });
-  document.addEventListener('mouseup', function() {
-    cursor.classList.remove('clicking');
-  });
+  // 5. 判断是否可点击
+  function isClickable(el) {
+    return !!(el && el.nodeType === 1 && el.closest && el.closest(clickableSelector));
+  }
 
-  // 6. 交互反馈：悬停在链接/按钮上
+  // 6. 悬停在可点击元素上 → 切换成 click.png
   document.addEventListener('mouseover', function(e) {
-    var target = e.target;
-    if (target.tagName === 'A' || target.tagName === 'BUTTON' || target.classList.contains('ui-button')) {
+    if (isClickable(e.target)) {
       cursor.classList.add('hovering');
     }
   });
+
   document.addEventListener('mouseout', function(e) {
-    var target = e.target;
-    if (target.tagName === 'A' || target.tagName === 'BUTTON' || target.classList.contains('ui-button')) {
+    if (!isClickable(e.target)) return;
+    // 仍在同一个可点击元素（或另一个可点击元素）内部移动时，不取消
+    if (isClickable(e.relatedTarget)) return;
+    cursor.classList.remove('hovering');
+  });
+
+  // 7. 页面加载时如果鼠标已经停在可点击元素上，也立即生效
+  document.addEventListener('mousemove', function(e) {
+    if (isClickable(e.target)) {
+      cursor.classList.add('hovering');
+    } else {
       cursor.classList.remove('hovering');
     }
-  });
+  }, { passive: true });
 
 })();
 </script></div>
@@ -294,28 +327,17 @@
   // 随机抽取一张图作为背景
   bgDiv.style.backgroundImage = "url('" + imgs[Math.floor(Math.random() * imgs.length)] + "')";
 
-  // 1. 悬停抖动
-  bgDiv.addEventListener('mouseenter', function() {
-    if (bgDiv.classList.contains('bounce')) return;
-    bgDiv.classList.remove('shake');
-    void bgDiv.offsetWidth; 
-    bgDiv.classList.add('shake');
-  });
-
-  // 2. 点击 Q 弹跳跃
+  // 点击弹跳
   bgDiv.addEventListener('click', function() {
-    bgDiv.classList.remove('bounce', 'shake');
-    void bgDiv.offsetWidth; 
-    bgDiv.classList.add('bounce');
+    bgDiv.classList.remove('jump');
+    void bgDiv.offsetWidth; // 强制重排，让动画可重复触发
+    bgDiv.classList.add('jump');
   });
 
-  // 3. 动画结束后清理类名
+  // 动画结束后清理类名
   bgDiv.addEventListener('animationend', function(e) {
-    if (e.animationName === 'shake-anim') {
-      bgDiv.classList.remove('shake');
-    }
-    if (e.animationName === 'bounce-anim') {
-      bgDiv.classList.remove('bounce');
+    if (e.animationName === 'jump-anim') {
+      bgDiv.classList.remove('jump');
     }
   });
 </script></div>
@@ -323,8 +345,15 @@
 <img src="images/stamp.png" id="Image20" alt=""></div>
 <div id="wb_Heading7" style="position:absolute;left:518px;top:256px;width:1318px;height:142px;z-index:40;">
 <h1 id="Heading7">你好呀，我是VE113V，这是我的个人网站呀，我基本在用这里放置我的个人作品和各种奇怪的东西，你也可以把这里当作我的主要活动网站呀 :><br><br>这个网站目前还在施工状态，我计划年底完成主要网页的制作，这样这个网页就算真正运作起来啦！</h1></div>
+<div id="SlideShow1" style="position:absolute;left:1472px;top:329px;width:340px;height:478px;z-index:41;">
+<img class="image" src="images/1.png" alt="" title="">
+<img class="image" src="images/2.png" style="display:none;" alt="" title="">
+<img class="image" src="images/3.png" style="display:none;" alt="" title="">
+</div>
+<div id="wb_Image21" style="position:absolute;left:1444px;top:285px;width:431px;height:543px;z-index:42;">
+<img src="images/huakuang.png" id="Image21" alt=""></div>
 <!-- 吉祥物 -->
-<div id="Html9" style="position:absolute;left:1596px;top:65px;width:324px;height:264px;z-index:41">
+<div id="Html9" style="position:absolute;left:1596px;top:65px;width:324px;height:264px;z-index:43">
 <!-- ================= 互动角色对话模块 ================= -->
 
 <div id="de-wrapper">
@@ -534,7 +563,7 @@
 </script>
 <!-- ================= 互动角色对话模块结束 ================= --></div>
 <!-- PIN -->
-<div id="Html8" style="position:absolute;left:535px;top:436px;width:181px;height:177px;z-index:42">
+<div id="Html8" style="position:absolute;left:518px;top:370px;width:128px;height:124px;z-index:44">
 
 <!-- 拖拽部件结构 -->
 <div id="pin-wrapper">
@@ -680,7 +709,7 @@
     document.addEventListener('touchcancel', stopDrag);
   })();
 </script></div>
-<div style="z-index:43">
+<div style="z-index:45">
 <script>
 var disabled_message = "";
 document.oncontextmenu = function() 

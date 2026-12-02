@@ -1062,6 +1062,36 @@ input, textarea {
    text-transform: none;
    text-shadow: 3px 3px 0px rgba(154,13,16,0.50);
 }
+#SlideShow1 .image
+{
+   border-width: 0;
+   border-radius: inherit;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#SlideShow1
+{
+   border: 0px solid #DDDDDD;
+   border-radius: 0px;
+}
+#wb_Image21
+{
+   vertical-align: top;
+}
+#Image21
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
   /* 基础样式 */
   #random-bg {
     width: 100%;
@@ -1072,40 +1102,37 @@ input, textarea {
     margin: 0;
     padding: 0;
     cursor: pointer;
-    /* 默认悬停抖动的中心点居中 */
-    transform-origin: center center;
-  }
-
-  /* 1. 悬停抖动动画 */
-  @keyframes shake-anim {
-    0% { transform: translate(0, 0) rotate(0deg); }
-    20% { transform: translate(-3px, 0) rotate(-3deg); }
-    40% { transform: translate(3px, 0) rotate(3deg); }
-    60% { transform: translate(-3px, 0) rotate(-3deg); }
-    80% { transform: translate(3px, 0) rotate(3deg); }
-    100% { transform: translate(0, 0) rotate(0deg); }
-  }
-  
-  #random-bg.shake {
-    animation: shake-anim 0.4s ease-in-out;
+    /* 形变中心固定在底部中间，压扁/拉伸才贴地 */
+    transform-origin: bottom center;
   }
 
   /* ==========================================
-     2. 点击 Q 弹跳跃动画 (底部贴地版)
+     点击弹跳动画（带压缩伸展 · 低跳版）
+     总时长 0.6s
+     - 0~8%    蓄力下蹲（轻微压扁）
+     - 8~26%   起跳上升（拉长）
+     - 26~40%  到达顶点（恢复正常）
+     - 40~54%  下落（轻微拉长）
+     - 54~60%  触地压扁（最大压缩）
+     - 60~70%  小反弹上升（轻微拉长）
+     - 70~80%  二次落地（轻压）
+     - 80~90%  站直恢复
      ========================================== */
-  @keyframes bounce-anim {
-    0%   { transform: translateY(0) scale(1, 1); }
-    25%  { transform: translateY(-30px) scale(0.9, 1.1); }   /* 起跳：整体上移，拉长变瘦 */
-    45%  { transform: translateY(0) scale(1.15, 0.85); }     /* 落地：底边贴地，压扁变宽 */
-    65%  { transform: translateY(-15px) scale(0.95, 1.05); } /* 小弹起：惯性回弹 */
-    85%  { transform: translateY(0) scale(1.05, 0.95); }     /* 小落地：轻压一下 */
-    100% { transform: translateY(0) scale(1, 1); }           /* 恢复原状 */
+  @keyframes jump-anim {
+    0%   { transform: translateY(0)     scale(1, 1);       animation-timing-function: ease-out; }
+    8%   { transform: translateY(2px)   scale(1.06, 0.92); animation-timing-function: ease-out; }
+    26%  { transform: translateY(-30px) scale(0.92, 1.1);  animation-timing-function: ease-in-out; }
+    40%  { transform: translateY(-33px) scale(1, 1);       animation-timing-function: ease-in; }
+    54%  { transform: translateY(0)     scale(0.95, 1.05); animation-timing-function: ease-out; }
+    60%  { transform: translateY(0)     scale(1.1, 0.88);  animation-timing-function: ease-out; }
+    70%  { transform: translateY(-8px)  scale(0.97, 1.04); animation-timing-function: ease-in; }
+    80%  { transform: translateY(0)     scale(1.05, 0.95); animation-timing-function: ease-out; }
+    90%  { transform: translateY(0)     scale(1, 1); }
+    100% { transform: translateY(0)     scale(1, 1); }
   }
 
-  #random-bg.bounce {
-    /* 【核心修改】强制把动画中心点固定在底部中间 */
-    transform-origin: bottom center !important; 
-    animation: bounce-anim 0.7s cubic-bezier(0.28, 0.84, 0.42, 1);
+  #random-bg.jump {
+    animation: jump-anim 0.6s;
   }
   @font-face {
     font-family: 'Uranus Pixel 11Px';
