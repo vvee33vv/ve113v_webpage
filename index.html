@@ -6,25 +6,6 @@
 <link href="16.png" rel="icon" sizes="16x16" type="image/png">
 <link href="beifeng.css" rel="stylesheet">
 <link href="index.css" rel="stylesheet">
-<script src="jquery-3.7.1.min.js"></script>
-<script src="jquery-ui.min.js"></script>
-<script src="jquery.ui.effect-squares.min.js"></script>
-<script src="wb.slideshow.min.js"></script>
-<script>
-$(document).ready(function()
-{
-   $("#SlideShow1").slideshow(
-   {
-      interval: 5000,
-      type: 'random',
-      effect: 'swirl',
-      direction: '',
-      pagination: false,
-      easing: 'swing',
-      effectlength: 2000
-   });
-});
-</script>
 </head>
 <body>
 <div id="wb_Image1" style="position:absolute;left:0px;top:0px;width:503px;height:914px;z-index:0;">
@@ -345,15 +326,138 @@ $(document).ready(function()
 <img src="images/stamp.png" id="Image20" alt=""></div>
 <div id="wb_Heading7" style="position:absolute;left:518px;top:256px;width:1318px;height:142px;z-index:40;">
 <h1 id="Heading7">你好呀，我是VE113V，这是我的个人网站呀，我基本在用这里放置我的个人作品和各种奇怪的东西，你也可以把这里当作我的主要活动网站呀 :><br><br>这个网站目前还在施工状态，我计划年底完成主要网页的制作，这样这个网页就算真正运作起来啦！</h1></div>
-<div id="SlideShow1" style="position:absolute;left:1472px;top:329px;width:340px;height:478px;z-index:41;">
-<img class="image" src="images/1.png" alt="" title="">
-<img class="image" src="images/2.png" style="display:none;" alt="" title="">
-<img class="image" src="images/3.png" style="display:none;" alt="" title="">
-</div>
-<div id="wb_Image21" style="position:absolute;left:1444px;top:285px;width:431px;height:543px;z-index:42;">
-<img src="images/huakuang.png" id="Image21" alt=""></div>
+<!-- 轮播 -->
+<div id="Html10" style="position:absolute;left:1415px;top:263px;width:449px;height:586px;z-index:41">
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>复古艺术轮播图 - 缓慢顺畅版</title>
+</head>
+<body>
+
+  <div class="carousel-wrapper" id="carouselContainer">
+    
+    <!-- 1. 底层：轮播图片 -->
+    <div class="carousel-images">
+      <div class="slider-track" id="sliderTrack">
+        <img src="images/1.png" class="carousel-img" alt="Art 1">
+        <img src="images/2.png" class="carousel-img" alt="Art 2">
+        <img src="images/3.png" class="carousel-img" alt="Art 3">
+      </div>
+    </div>
+
+    <!-- 2. 顶层：相框图片 -->
+    <img src="images/huakuang.png" class="frame-overlay" alt="Frame">
+
+    <!-- 3. 最顶层：左右箭头 -->
+    <div class="arrow arrow-left" id="prevBtn">
+      <img src="images/arrow.png" alt="Previous">
+    </div>
+    <div class="arrow arrow-right" id="nextBtn">
+      <img src="images/arrow.png" alt="Next">
+    </div>
+
+  </div>
+
+  <script>
+    const sliderTrack = document.getElementById('sliderTrack');
+    const originalImages = document.querySelectorAll('.carousel-img');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const container = document.getElementById('carouselContainer');
+
+    // ==========================================
+    // 🌟 调参区：自动轮播的间隔时间（单位：毫秒）
+    // ==========================================
+    const AUTO_PLAY_TIME = 5000; // 5000ms = 5秒切换一次（之前是 3000ms = 3秒）
+
+    // 克隆首尾图片
+    const firstClone = originalImages[0].cloneNode(true);
+    const lastClone = originalImages[originalImages.length - 1].cloneNode(true);
+
+    sliderTrack.appendChild(firstClone);
+    sliderTrack.insertBefore(lastClone, originalImages[0]);
+
+    const images = document.querySelectorAll('.carousel-img'); 
+
+    let currentIndex = 1; 
+    
+    // 初始化定位
+    sliderTrack.style.transition = 'none';
+    sliderTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
+    void sliderTrack.offsetWidth; // 强制重绘
+    // 🌟 修改这里：恢复动画时的时间也要和 CSS 保持一致（0.8s）
+    sliderTrack.style.transition = 'transform 0.8s ease-in-out'; 
+
+    let autoPlayInterval = null;
+
+    function showImage(index) {
+      if (index < 0) {
+        index = 0;
+      } else if (index >= images.length) {
+        index = images.length - 1;
+      }
+      currentIndex = index;
+      sliderTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
+    }
+
+    // 监听动画结束，瞬间无缝衔接
+    sliderTrack.addEventListener('transitionend', () => {
+      if (currentIndex === images.length - 1) {
+        sliderTrack.style.transition = 'none';
+        currentIndex = 1;
+        sliderTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
+        void sliderTrack.offsetWidth; 
+        sliderTrack.style.transition = 'transform 0.8s ease-in-out'; 
+      }
+      
+      if (currentIndex === 0) {
+        sliderTrack.style.transition = 'none';
+        currentIndex = images.length - 2; 
+        sliderTrack.style.transform = `translateX(-${currentIndex * 100}%)`;
+        void sliderTrack.offsetWidth;
+        sliderTrack.style.transition = 'transform 0.8s ease-in-out';
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      showImage(currentIndex - 1);
+      resetAutoPlay();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      showImage(currentIndex + 1);
+      resetAutoPlay();
+    });
+
+    function startAutoPlay() {
+      autoPlayInterval = setInterval(() => {
+        showImage(currentIndex + 1);
+      }, AUTO_PLAY_TIME);
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayInterval) {
+        clearInterval(autoPlayInterval);
+        autoPlayInterval = null;
+      }
+    }
+
+    function resetAutoPlay() {
+      stopAutoPlay();
+      startAutoPlay();
+    }
+
+    container.addEventListener('mouseenter', stopAutoPlay);
+    container.addEventListener('mouseleave', startAutoPlay);
+
+    startAutoPlay();
+  </script>
+</body>
+</html></div>
 <!-- 吉祥物 -->
-<div id="Html9" style="position:absolute;left:1596px;top:65px;width:324px;height:264px;z-index:43">
+<div id="Html9" style="position:absolute;left:1596px;top:65px;width:324px;height:264px;z-index:42">
 <!-- ================= 互动角色对话模块 ================= -->
 
 <div id="de-wrapper">
@@ -377,8 +481,8 @@ $(document).ready(function()
     const assets = {
     "charSize": 700,
     "dialogGapPx": -500,
-    "dialogWidthPx": 270,
-    "dialogOffsetX": -10,
+    "dialogWidthPx": 300,
+    "dialogOffsetX": -20,
     "imgIdle": "images/静止idle.png",
     "imgAppear": "images/出现.gif",
     "imgTalk": "images/讲话.gif",
@@ -563,7 +667,7 @@ $(document).ready(function()
 </script>
 <!-- ================= 互动角色对话模块结束 ================= --></div>
 <!-- PIN -->
-<div id="Html8" style="position:absolute;left:518px;top:370px;width:128px;height:124px;z-index:44">
+<div id="Html8" style="position:absolute;left:518px;top:370px;width:128px;height:124px;z-index:43">
 
 <!-- 拖拽部件结构 -->
 <div id="pin-wrapper">
@@ -709,7 +813,7 @@ $(document).ready(function()
     document.addEventListener('touchcancel', stopDrag);
   })();
 </script></div>
-<div style="z-index:45">
+<div style="z-index:44">
 <script>
 var disabled_message = "";
 document.oncontextmenu = function() 
