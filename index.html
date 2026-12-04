@@ -669,13 +669,12 @@
 <div id="wb_Heading7" style="position:absolute;left:518px;top:349px;width:1318px;height:75px;z-index:43;">
 <h1 id="Heading7">你是第                    号访客！</h1></div>
 <div id="Html11" style="position:absolute;left:573px;top:324px;width:209px;height:100px;z-index:44">
-<!-- ================= Vercount 访客统计模块 (修正版) ================= -->
-<!-- 1. 引入 Vercount 官方最新脚本 -->
+<!-- ================= Vercount 独立IP计数模块 (UV版) ================= -->
+<!-- 1. 引入 Vercount 官方脚本 -->
 <script defer src="https://events.vercount.one/js"></script>
 
-<!-- 2. 隐藏的数据容器（使用 vercount_ 前缀的专属ID） -->
+<!-- 2. 隐藏的数据容器（uv专属ID） -->
 <div id="vercount-data" style="display:none;">
-  <span id="vercount_value_site_pv"></span>
   <span id="vercount_value_site_uv"></span>
 </div>
 
@@ -710,17 +709,17 @@
     }
 
     // ==========================================
-    // 核心逻辑：读取 Vercount 填好的数据
+    // 核心逻辑：读取 Vercount 的 UV 数据
     // ==========================================
     let attempts = 0;
     const MAX_ATTEMPTS = 20; // 最多尝试 20 次 (约 6 秒)
 
     function syncCounter() {
-      // 👇 如果你要显示独立访客数(UV)，请把这里的 'vercount_value_site_pv' 改为 'vercount_value_site_uv'
-      const dataEl = document.getElementById('vercount_value_site_pv');
+      // 👇 已经修改为读取 UV 的 ID
+      const dataEl = document.getElementById('vercount_value_site_uv');
       
       if (dataEl && dataEl.innerText && dataEl.innerText.trim() !== '') {
-        // 成功拿到数字
+        // 成功拿到UV数字
         const count = parseInt(dataEl.innerText.trim(), 10) || 0;
         renderImageCounter(count);
       } else {
@@ -730,7 +729,7 @@
           setTimeout(syncCounter, 300);
         } else {
           console.warn('Vercount 数据加载超时，已降级显示 00000');
-          renderImageCounter(0); // 超时后显示 00000，避免页面一直空白
+          renderImageCounter(0); // 超时后显示 00000
         }
       }
     }
