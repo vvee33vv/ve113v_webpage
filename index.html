@@ -669,18 +669,18 @@
 <div id="wb_Heading7" style="position:absolute;left:518px;top:349px;width:1318px;height:75px;z-index:43;">
 <h1 id="Heading7">你是第                    号访客！</h1></div>
 <div id="Html11" style="position:absolute;left:573px;top:324px;width:209px;height:100px;z-index:44">
-<!-- ================= Vercount 访客统计（自定义齿轮图片版） ================= -->
-<!-- 1. 引入 Vercount 官方脚本（异步加载，不阻塞页面） -->
-<script defer src="https://vercount.one/js"></script>
+<!-- ================= Vercount 访客统计模块 (修正版) ================= -->
+<!-- 1. 引入 Vercount 官方最新脚本 -->
+<script defer src="https://events.vercount.one/js"></script>
 
-<!-- 2. 隐藏的数据容器（Vercount 会自动把数字填进来） -->
+<!-- 2. 隐藏的数据容器（使用 vercount_ 前缀的专属ID） -->
 <div id="vercount-data" style="display:none;">
-  <span id="busuanzi_site_pv"></span>
-  <span id="busuanzi_site_uv"></span>
+  <span id="vercount_value_site_pv"></span>
+  <span id="vercount_value_site_uv"></span>
 </div>
 
-<!-- 3. 自定义图片渲染模块 -->
-<div id="visitor-counter-container" style="text-align: center; margin: 20px 0;"></div>
+<!-- 3. 自定义图片渲染容器 -->
+<div id="visitor-counter-container" style="text-align: center; margin: 20px 0; min-height: 32px;"></div>
 
 <script>
   (function() {
@@ -688,21 +688,15 @@
     // 配置区：你的齿轮图片路径
     // ==========================================
     const imagePath = {
-      '0': 'images/0.gif',
-      '1': 'images/1.gif',
-      '2': 'images/2.gif',
-      '3': 'images/3.gif',
-      '4': 'images/4.gif',
-      '5': 'images/5.gif',
-      '6': 'images/6.gif',
-      '7': 'images/7.gif',
-      '8': 'images/8.gif',
+      '0': 'images/0.gif', '1': 'images/1.gif', '2': 'images/2.gif',
+      '3': 'images/3.gif', '4': 'images/4.gif', '5': 'images/5.gif',
+      '6': 'images/6.gif', '7': 'images/7.gif', '8': 'images/8.gif',
       '9': 'images/0010.gif' // 你的数字 9
     };
-    const TOTAL_DIGITS = 5; // 固定显示 5 位数（不足补 0）
+    const TOTAL_DIGITS = 5;
     const container = document.getElementById('visitor-counter-container');
 
-    // 图片渲染函数
+    // 渲染函数
     function renderImageCounter(number) {
       let numStr = String(number).padStart(TOTAL_DIGITS, '0');
       let html = '';
@@ -718,22 +712,30 @@
     // ==========================================
     // 核心逻辑：读取 Vercount 填好的数据
     // ==========================================
+    let attempts = 0;
+    const MAX_ATTEMPTS = 20; // 最多尝试 20 次 (约 6 秒)
+
     function syncCounter() {
-      // 读取站点总访问量（PV）
-      // 如果你想显示独立访客数（UV），把 'busuanzi_site_pv' 改为 'busuanzi_site_uv' 即可
-      const dataEl = document.getElementById('busuanzi_site_pv');
+      // 👇 如果你要显示独立访客数(UV)，请把这里的 'vercount_value_site_pv' 改为 'vercount_value_site_uv'
+      const dataEl = document.getElementById('vercount_value_site_pv');
       
-      if (dataEl && dataEl.innerText) {
-        // 去掉可能存在的空白字符，转换为数字
+      if (dataEl && dataEl.innerText && dataEl.innerText.trim() !== '') {
+        // 成功拿到数字
         const count = parseInt(dataEl.innerText.trim(), 10) || 0;
         renderImageCounter(count);
       } else {
-        // 如果还没加载出来，稍后重试
-        setTimeout(syncCounter, 300);
+        // 还没加载出来，继续重试
+        attempts++;
+        if (attempts < MAX_ATTEMPTS) {
+          setTimeout(syncCounter, 300);
+        } else {
+          console.warn('Vercount 数据加载超时，已降级显示 00000');
+          renderImageCounter(0); // 超时后显示 00000，避免页面一直空白
+        }
       }
     }
 
-    // 页面完全加载后，稍微延迟一下再开始同步，确保 Vercount 脚本已就绪
+    // 页面加载完成后开始同步
     window.addEventListener('load', function() {
       setTimeout(syncCounter, 300);
     });
