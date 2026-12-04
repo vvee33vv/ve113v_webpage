@@ -324,7 +324,7 @@
 </script></div>
 <div id="wb_Image20" style="position:absolute;left:486px;top:3px;width:1408px;height:318px;z-index:39;">
 <img src="images/stamp.png" id="Image20" alt=""></div>
-<div id="wb_Heading8" style="position:absolute;left:518px;top:254px;width:1318px;height:172px;z-index:40;">
+<div id="wb_Heading8" style="position:absolute;left:518px;top:254px;width:1318px;height:75px;z-index:40;">
 <h1 id="Heading8">你好呀，我是VE113V，这是我的个人网站呀，我基本在用这里放置我的个人作品和各种奇怪的东西，你也可以把这里当作我的主要活动网站呀 :><br><br>这个网站目前还在施工状态，我计划年底完成主要网页的制作，这样这个网页就算真正运作起来啦！</h1></div>
 <!-- 轮播 -->
 <div id="Html10" style="position:absolute;left:1415px;top:263px;width:449px;height:586px;z-index:41">
@@ -666,8 +666,96 @@
   })();
 </script>
 <!-- ================= 互动角色对话模块结束 ================= --></div>
+<div id="wb_Heading7" style="position:absolute;left:518px;top:349px;width:1318px;height:75px;z-index:43;">
+<h1 id="Heading7">你是第                    号访客！</h1></div>
+<div id="Html11" style="position:absolute;left:573px;top:324px;width:209px;height:100px;z-index:44">
+<!-- ================= 访客计数器模块（防卡死版） ================= -->
+<div id="visitor-counter-container" style="text-align: center; margin: 20px 0; min-height: 32px;">
+  <!-- 初始不显示 Loading，防止阻塞视觉 -->
+</div>
+
+<script>
+  // 包装在闭包里，防止污染全局变量
+  (function() {
+    // 1. 配置你的图片路径
+    const imagePath = {
+      '0': 'images/0.gif',
+      '1': 'images/1.gif',
+      '2': 'images/2.gif',
+      '3': 'images/3.gif',
+      '4': 'images/4.gif',
+      '5': 'images/5.gif',
+      '6': 'images/6.gif',
+      '7': 'images/7.gif',
+      '8': 'images/8.gif',
+      '9': 'images/0010.gif' // 你的数字9图片
+    };
+
+    const TOTAL_DIGITS = 5;
+    const container = document.getElementById('visitor-counter-container');
+    
+    if (!container) return; // 找不到容器直接退出
+
+    // 渲染函数
+    function renderImageCounter(number) {
+      try {
+        let numStr = String(number).padStart(TOTAL_DIGITS, '0');
+        let htmlContent = '';
+        for (let i = 0; i < numStr.length; i++) {
+          const digit = numStr[i];
+          if (imagePath[digit]) {
+            htmlContent += `<img src="${imagePath[digit]}" alt="${digit}" style="height: 32px; margin: 0 2px; vertical-align: middle;">`;
+          }
+        }
+        container.innerHTML = htmlContent;
+      } catch (e) {
+        console.warn("计数器渲染失败", e);
+      }
+    }
+
+    // 2. 获取数据（带3秒超时熔断）
+    async function fetchGoatCounter() {
+      // 使用 AbortController 控制超时
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3000); // 3秒超时
+
+      try {
+        // 强制使用 https，防止本地打开时报错
+        const response = await fetch('https://vee33v.goatcounter.com/counter/TOTAL.json', {
+          signal: controller.signal,
+          cache: 'no-cache'
+        });
+        
+        clearTimeout(timeoutId); // 成功连上，清除超时定时器
+        
+        if (!response.ok) throw new Error('网络请求失败');
+        
+        const data = await response.json();
+        const count = data.count || 0;
+        
+        // 成功获取，渲染图片
+        renderImageCounter(count);
+        
+      } catch (error) {
+        clearTimeout(timeoutId);
+        // 如果超时或报错，直接显示全0，不报错、不卡顿
+        console.warn('GoatCounter 获取失败或超时，已自动降级显示 00000');
+        renderImageCounter(0); 
+      }
+    }
+
+    // 3. 延迟执行，确保完全不阻塞主页面加载
+    // 等页面基本加载完毕后，再去请求计数
+    window.addEventListener('load', function() {
+      // 稍微延迟 100ms 发起请求
+      setTimeout(fetchGoatCounter, 100); 
+    });
+
+  })();
+</script>
+<!-- ================= 模块结束 ================= --></div>
 <!-- PIN -->
-<div id="Html8" style="position:absolute;left:518px;top:370px;width:128px;height:124px;z-index:43">
+<div id="Html8" style="position:absolute;left:1200px;top:462px;width:128px;height:124px;z-index:45">
 
 <!-- 拖拽部件结构 -->
 <div id="pin-wrapper">
@@ -813,10 +901,7 @@
     document.addEventListener('touchcancel', stopDrag);
   })();
 </script></div>
-<!-- 666 -->
-<div id="Html11" style="position:absolute;left:560px;top:629px;width:100px;height:101px;z-index:44">
-<img src="https://w.saobby.com/w/ndz9tzic"></div>
-<div style="z-index:45">
+<div style="z-index:46">
 <script>
 var disabled_message = "";
 document.oncontextmenu = function() 
