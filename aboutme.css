@@ -1,0 +1,1197 @@
+body
+{
+   background-color: #FFFFFF;
+   background-image: url('images/BG.png');
+   background-attachment: fixed;
+   background-position: left top;
+   background-repeat: repeat;
+   color: #000000;
+   font-family: Arial;
+   font-weight: normal;
+   font-size: 16px;
+   line-height: 1.1875;
+   margin: 0;
+   padding: 0;
+   overflow-x: hidden;
+   overflow-y: hidden;
+}
+#wb_Image1
+{
+   vertical-align: top;
+}
+#Image1
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image2
+{
+   vertical-align: top;
+}
+#Image2
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image3
+{
+   vertical-align: top;
+}
+#Image3
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#ThemeableButton1
+{
+   font-family: Jokerman;
+   font-weight: normal;
+   font-size: 20px;
+   font-style: normal;
+   display: inline-block;
+   position: relative;
+   vertical-align: middle;
+   user-select: none;
+   overflow: visible;
+   text-decoration: none;
+   cursor: pointer;
+}
+#wb_ThemeableButton1
+{
+   border-radius: 0px;
+   margin: 0;
+   vertical-align: top;
+}
+#ThemeableButton1
+{
+   box-sizing: border-box;
+   padding: 0;
+   text-align: center;
+}
+#wb_ThemeableButton1 .ui-button
+{
+   display: flex;
+   align-items: center;
+   margin: 0;
+   justify-content: center;
+}
+#ThemeableButton1
+{
+   color: inherit;
+}
+#wb_ThemeableButton1 .ui-corner-all, #wb_ThemeableButton1 .ui-corner-left
+{
+   border-bottom-left-radius: 0px;
+   border-top-left-radius: 0px;
+}
+#wb_ThemeableButton1 .ui-corner-all, #wb_ThemeableButton1 .ui-corner-right
+{
+   border-bottom-right-radius: 0px;
+   border-top-right-radius: 0px;
+}
+#wb_ThemeableButton1 .ui-button
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #C5C5C5;
+   color: #F4F47B;
+}
+#wb_ThemeableButton1 .ui-state-hover, #wb_ThemeableButton1 .ui-button:hover
+{
+   border-color: #CCCCCC;
+   background-color: transparent;
+   background-image: url('images/HOVER.gif');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_ThemeableButton1 .ui-button:disabled
+{
+   opacity: .5;
+   pointer-events: none;
+}
+#wb_ThemeableButton1 .ui-state-active, #wb_ThemeableButton1 .ui-button:active
+{
+   border-color: #2E6DA4;
+   background-color: transparent;
+   background-image: url('images/hover.png');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_Image4
+{
+   vertical-align: top;
+}
+#Image4
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#ThemeableButton2
+{
+   font-family: Jokerman;
+   font-weight: normal;
+   font-size: 20px;
+   font-style: normal;
+   display: inline-block;
+   position: relative;
+   vertical-align: middle;
+   user-select: none;
+   overflow: visible;
+   text-decoration: none;
+   cursor: pointer;
+}
+#wb_ThemeableButton2
+{
+   border-radius: 0px;
+   margin: 0;
+   vertical-align: top;
+}
+#ThemeableButton2
+{
+   box-sizing: border-box;
+   padding: 0;
+   text-align: center;
+}
+#wb_ThemeableButton2 .ui-button
+{
+   display: flex;
+   align-items: center;
+   margin: 0;
+   justify-content: center;
+}
+#ThemeableButton2
+{
+   color: inherit;
+}
+#wb_ThemeableButton2 .ui-corner-all, #wb_ThemeableButton2 .ui-corner-left
+{
+   border-bottom-left-radius: 0px;
+   border-top-left-radius: 0px;
+}
+#wb_ThemeableButton2 .ui-corner-all, #wb_ThemeableButton2 .ui-corner-right
+{
+   border-bottom-right-radius: 0px;
+   border-top-right-radius: 0px;
+}
+#wb_ThemeableButton2 .ui-button
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #C5C5C5;
+   color: #F4F47B;
+}
+#wb_ThemeableButton2 .ui-state-hover, #wb_ThemeableButton2 .ui-button:hover
+{
+   border-color: #CCCCCC;
+   background-color: transparent;
+   background-image: url('images/HOVER.gif');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_ThemeableButton2 .ui-button:disabled
+{
+   opacity: .5;
+   pointer-events: none;
+}
+#wb_ThemeableButton2 .ui-state-active, #wb_ThemeableButton2 .ui-button:active
+{
+   border-color: #2E6DA4;
+   background-color: transparent;
+   background-image: url('images/hover.png');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_Image5
+{
+   vertical-align: top;
+}
+#Image5
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image6
+{
+   vertical-align: top;
+}
+#Image6
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#ThemeableButton3
+{
+   font-family: Jokerman;
+   font-weight: normal;
+   font-size: 20px;
+   font-style: normal;
+   display: inline-block;
+   position: relative;
+   vertical-align: middle;
+   user-select: none;
+   overflow: visible;
+   text-decoration: none;
+   cursor: pointer;
+}
+#wb_ThemeableButton3
+{
+   border-radius: 0px;
+   margin: 0;
+   vertical-align: top;
+}
+#ThemeableButton3
+{
+   box-sizing: border-box;
+   padding: 0;
+   text-align: center;
+}
+#wb_ThemeableButton3 .ui-button
+{
+   display: flex;
+   align-items: center;
+   margin: 0;
+   justify-content: center;
+}
+#ThemeableButton3
+{
+   color: inherit;
+}
+#wb_ThemeableButton3 .ui-corner-all, #wb_ThemeableButton3 .ui-corner-left
+{
+   border-bottom-left-radius: 0px;
+   border-top-left-radius: 0px;
+}
+#wb_ThemeableButton3 .ui-corner-all, #wb_ThemeableButton3 .ui-corner-right
+{
+   border-bottom-right-radius: 0px;
+   border-top-right-radius: 0px;
+}
+#wb_ThemeableButton3 .ui-button
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #C5C5C5;
+   color: #F4F47B;
+}
+#wb_ThemeableButton3 .ui-state-hover, #wb_ThemeableButton3 .ui-button:hover
+{
+   border-color: #CCCCCC;
+   background-color: transparent;
+   background-image: url('images/HOVER.gif');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_ThemeableButton3 .ui-button:disabled
+{
+   opacity: .5;
+   pointer-events: none;
+}
+#wb_ThemeableButton3 .ui-state-active, #wb_ThemeableButton3 .ui-button:active
+{
+   border-color: #2E6DA4;
+   background-color: transparent;
+   background-image: url('images/hover.png');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#ThemeableButton4
+{
+   font-family: Jokerman;
+   font-weight: normal;
+   font-size: 20px;
+   font-style: normal;
+   display: inline-block;
+   position: relative;
+   vertical-align: middle;
+   user-select: none;
+   overflow: visible;
+   text-decoration: none;
+   cursor: pointer;
+}
+#wb_ThemeableButton4
+{
+   border-radius: 0px;
+   margin: 0;
+   vertical-align: top;
+}
+#ThemeableButton4
+{
+   box-sizing: border-box;
+   padding: 0;
+   text-align: center;
+}
+#wb_ThemeableButton4 .ui-button
+{
+   display: flex;
+   align-items: center;
+   margin: 0;
+   justify-content: center;
+}
+#ThemeableButton4
+{
+   color: inherit;
+}
+#wb_ThemeableButton4 .ui-corner-all, #wb_ThemeableButton4 .ui-corner-left
+{
+   border-bottom-left-radius: 0px;
+   border-top-left-radius: 0px;
+}
+#wb_ThemeableButton4 .ui-corner-all, #wb_ThemeableButton4 .ui-corner-right
+{
+   border-bottom-right-radius: 0px;
+   border-top-right-radius: 0px;
+}
+#wb_ThemeableButton4 .ui-button
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #C5C5C5;
+   color: #F4F47B;
+}
+#wb_ThemeableButton4 .ui-state-hover, #wb_ThemeableButton4 .ui-button:hover
+{
+   border-color: #CCCCCC;
+   background-color: transparent;
+   background-image: url('images/HOVER.gif');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_ThemeableButton4 .ui-button:disabled
+{
+   opacity: .5;
+   pointer-events: none;
+}
+#wb_ThemeableButton4 .ui-state-active, #wb_ThemeableButton4 .ui-button:active
+{
+   border-color: #2E6DA4;
+   background-color: transparent;
+   background-image: url('images/hover.png');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_Image7
+{
+   vertical-align: top;
+}
+#Image7
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image8
+{
+   vertical-align: top;
+}
+#Image8
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image9
+{
+   vertical-align: top;
+}
+#Image9
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#ThemeableButton5
+{
+   font-family: Jokerman;
+   font-weight: normal;
+   font-size: 20px;
+   font-style: normal;
+   display: inline-block;
+   position: relative;
+   vertical-align: middle;
+   user-select: none;
+   overflow: visible;
+   text-decoration: none;
+   cursor: pointer;
+}
+#wb_ThemeableButton5
+{
+   border-radius: 0px;
+   margin: 0;
+   vertical-align: top;
+}
+#ThemeableButton5
+{
+   box-sizing: border-box;
+   padding: 0;
+   text-align: center;
+}
+#wb_ThemeableButton5 .ui-button
+{
+   display: flex;
+   align-items: center;
+   margin: 0;
+   justify-content: center;
+}
+#ThemeableButton5
+{
+   color: inherit;
+}
+#wb_ThemeableButton5 .ui-corner-all, #wb_ThemeableButton5 .ui-corner-left
+{
+   border-bottom-left-radius: 0px;
+   border-top-left-radius: 0px;
+}
+#wb_ThemeableButton5 .ui-corner-all, #wb_ThemeableButton5 .ui-corner-right
+{
+   border-bottom-right-radius: 0px;
+   border-top-right-radius: 0px;
+}
+#wb_ThemeableButton5 .ui-button
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #C5C5C5;
+   color: #F4F47B;
+}
+#wb_ThemeableButton5 .ui-state-hover, #wb_ThemeableButton5 .ui-button:hover
+{
+   border-color: #CCCCCC;
+   background-color: transparent;
+   background-image: url('images/HOVER.gif');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_ThemeableButton5 .ui-button:disabled
+{
+   opacity: .5;
+   pointer-events: none;
+}
+#wb_ThemeableButton5 .ui-state-active, #wb_ThemeableButton5 .ui-button:active
+{
+   border-color: #2E6DA4;
+   background-color: transparent;
+   background-image: url('images/hover.png');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_Image10
+{
+   vertical-align: top;
+}
+#Image10
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image11
+{
+   vertical-align: top;
+}
+#Image11
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#ThemeableButton6
+{
+   font-family: Jokerman;
+   font-weight: normal;
+   font-size: 20px;
+   font-style: normal;
+   display: inline-block;
+   position: relative;
+   vertical-align: middle;
+   user-select: none;
+   overflow: visible;
+   text-decoration: none;
+   cursor: pointer;
+}
+#wb_ThemeableButton6
+{
+   border-radius: 0px;
+   margin: 0;
+   vertical-align: top;
+}
+#ThemeableButton6
+{
+   box-sizing: border-box;
+   padding: 0;
+   text-align: center;
+}
+#wb_ThemeableButton6 .ui-button
+{
+   display: flex;
+   align-items: center;
+   margin: 0;
+   justify-content: center;
+}
+#ThemeableButton6
+{
+   color: inherit;
+}
+#wb_ThemeableButton6 .ui-corner-all, #wb_ThemeableButton6 .ui-corner-left
+{
+   border-bottom-left-radius: 0px;
+   border-top-left-radius: 0px;
+}
+#wb_ThemeableButton6 .ui-corner-all, #wb_ThemeableButton6 .ui-corner-right
+{
+   border-bottom-right-radius: 0px;
+   border-top-right-radius: 0px;
+}
+#wb_ThemeableButton6 .ui-button
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #C5C5C5;
+   color: #F4F47B;
+}
+#wb_ThemeableButton6 .ui-state-hover, #wb_ThemeableButton6 .ui-button:hover
+{
+   border-color: #CCCCCC;
+   background-color: transparent;
+   background-image: url('images/HOVER.gif');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_ThemeableButton6 .ui-button:disabled
+{
+   opacity: .5;
+   pointer-events: none;
+}
+#wb_ThemeableButton6 .ui-state-active, #wb_ThemeableButton6 .ui-button:active
+{
+   border-color: #2E6DA4;
+   background-color: transparent;
+   background-image: url('images/hover.png');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_Image12
+{
+   vertical-align: top;
+}
+#Image12
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#ThemeableButton7
+{
+   font-family: Jokerman;
+   font-weight: normal;
+   font-size: 20px;
+   font-style: normal;
+   display: inline-block;
+   position: relative;
+   vertical-align: middle;
+   user-select: none;
+   overflow: visible;
+   text-decoration: none;
+   cursor: pointer;
+}
+#wb_ThemeableButton7
+{
+   border-radius: 0px;
+   margin: 0;
+   vertical-align: top;
+}
+#ThemeableButton7
+{
+   box-sizing: border-box;
+   padding: 0;
+   text-align: center;
+}
+#wb_ThemeableButton7 .ui-button
+{
+   display: flex;
+   align-items: center;
+   margin: 0;
+   justify-content: center;
+}
+#ThemeableButton7
+{
+   color: inherit;
+}
+#wb_ThemeableButton7 .ui-corner-all, #wb_ThemeableButton7 .ui-corner-left
+{
+   border-bottom-left-radius: 0px;
+   border-top-left-radius: 0px;
+}
+#wb_ThemeableButton7 .ui-corner-all, #wb_ThemeableButton7 .ui-corner-right
+{
+   border-bottom-right-radius: 0px;
+   border-top-right-radius: 0px;
+}
+#wb_ThemeableButton7 .ui-button
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #C5C5C5;
+   color: #F4F47B;
+}
+#wb_ThemeableButton7 .ui-state-hover, #wb_ThemeableButton7 .ui-button:hover
+{
+   border-color: #CCCCCC;
+   background-color: transparent;
+   background-image: url('images/HOVER.gif');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_ThemeableButton7 .ui-button:disabled
+{
+   opacity: .5;
+   pointer-events: none;
+}
+#wb_ThemeableButton7 .ui-state-active, #wb_ThemeableButton7 .ui-button:active
+{
+   border-color: #2E6DA4;
+   background-color: transparent;
+   background-image: url('images/hover.png');
+   background-repeat: no-repeat;
+   background-position: center top;
+   color: #F4F47B;
+}
+#wb_Image13
+{
+   vertical-align: top;
+}
+#Image13
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image15
+{
+   vertical-align: top;
+}
+#Image15
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image16
+{
+   vertical-align: top;
+}
+#Image16
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image17
+{
+   vertical-align: top;
+}
+#Image17
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image20
+{
+   vertical-align: top;
+}
+#Image20
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image21
+{
+   vertical-align: top;
+}
+#Image21
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image14
+{
+   vertical-align: top;
+}
+#Image14
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   animation: transform-rotate 45000ms linear 0ms infinite normal both;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image18
+{
+   vertical-align: top;
+}
+#Image18
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   margin: 0;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Image19
+{
+   vertical-align: top;
+}
+#Image19
+{
+   border: 0px solid #000000;
+   border-radius: 0px;
+   box-sizing: border-box;
+   padding: 0;
+   transform: rotate(180deg);
+   transform-origin: 50% 50%;
+   left: 0;
+   top: 0;
+   width: 100%;
+   height: 100%;
+}
+#wb_Heading1
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #9A0D10;
+   border-radius: 0px;
+   margin: 0;
+   padding: 0;
+   text-align: center;
+}
+#Heading1
+{
+   color: #9A0D10;
+   font-family: Jokerman;
+   font-weight: bold;
+   font-style: normal;
+   font-size: 20px;
+   margin: 0;
+   text-align: center;
+   text-transform: none;
+}
+#wb_Heading3
+{
+   background-color: transparent;
+   background-image: none;
+   border-top-width: 0px;
+   border-right-width: 0px;
+   border-bottom-width: 0px;
+   border-left-width: 0px;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+   border-top-color: #000000;
+   border-right-color: #000000;
+   border-bottom-color: #000000;
+   border-left-color: #000000;
+   margin: 0;
+   padding: 0;
+   text-align: center;
+   transform: rotate(350deg);
+}
+#Heading3
+{
+   color: #9A0D10;
+   font-family: Jokerman;
+   font-weight: bold;
+   font-style: normal;
+   font-size: 27px;
+   margin: 0;
+   text-align: center;
+   text-transform: none;
+   text-shadow: 2px 2px 0px rgba(244,244,123,1.00);
+}
+#wb_Heading2
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #9A0D10;
+   border-radius: 0px;
+   margin: 0;
+   padding: 0;
+   text-align: center;
+   transform: rotate(359deg);
+}
+#Heading2
+{
+   color: #9A0D10;
+   font-family: Jokerman;
+   font-weight: bold;
+   font-style: normal;
+   font-size: 27px;
+   margin: 0;
+   text-align: center;
+   text-transform: none;
+   text-shadow: 2px 2px 0px rgba(244,244,123,1.00);
+}
+#wb_Heading4
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #F4F47B;
+   border-radius: 0px;
+   margin: 0;
+   padding: 0;
+   text-align: center;
+   transform: rotate(357deg);
+}
+#Heading4
+{
+   color: #F4F47B;
+   font-family: Jokerman;
+   font-weight: bold;
+   font-style: normal;
+   font-size: 27px;
+   margin: 0;
+   text-align: center;
+   text-transform: none;
+   text-shadow: 2px 2px 0px rgba(154,13,16,1.00);
+}
+#wb_Heading5
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #F4F47B;
+   border-radius: 0px;
+   margin: 0;
+   padding: 0;
+   text-align: center;
+   transform: rotate(5deg);
+}
+#Heading5
+{
+   color: #F4F47B;
+   font-family: Jokerman;
+   font-weight: bold;
+   font-style: normal;
+   font-size: 27px;
+   margin: 0;
+   text-align: center;
+   text-transform: none;
+   text-shadow: 2px 2px 0px rgba(154,13,16,1.00);
+}
+#wb_Heading6
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #9A0D10;
+   border-radius: 0px;
+   margin: 0;
+   padding: 0;
+   text-align: center;
+   transform: rotate(2deg);
+}
+#Heading6
+{
+   color: #F4F47B;
+   font-family: Jokerman;
+   font-weight: bold;
+   font-style: normal;
+   font-size: 27px;
+   margin: 0;
+   text-align: center;
+   text-transform: none;
+   text-shadow: 2px 2px 0px rgba(154,13,16,1.00);
+}
+/* =========================================
+   全站强制禁止选中（终极版）
+   ========================================= */
+html, body, * {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* 注意：如果你有输入框，必须允许它们被选中，否则无法打字 */
+input, textarea {
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  -ms-user-select: text !important;
+  user-select: text !important;
+}
+  /* 基础样式 */
+  #random-bg {
+    width: 100%;
+    height: 100%;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    /* 形变中心固定在底部中间，压扁/拉伸才贴地 */
+    transform-origin: bottom center;
+  }
+
+  /* ==========================================
+     点击弹跳动画（带压缩伸展 · 低跳版）
+     总时长 0.6s
+     - 0~8%    蓄力下蹲（轻微压扁）
+     - 8~26%   起跳上升（拉长）
+     - 26~40%  到达顶点（恢复正常）
+     - 40~54%  下落（轻微拉长）
+     - 54~60%  触地压扁（最大压缩）
+     - 60~70%  小反弹上升（轻微拉长）
+     - 70~80%  二次落地（轻压）
+     - 80~90%  站直恢复
+     ========================================== */
+  @keyframes jump-anim {
+    0%   { transform: translateY(0)     scale(1, 1);       animation-timing-function: ease-out; }
+    8%   { transform: translateY(2px)   scale(1.06, 0.92); animation-timing-function: ease-out; }
+    26%  { transform: translateY(-30px) scale(0.92, 1.1);  animation-timing-function: ease-in-out; }
+    40%  { transform: translateY(-33px) scale(1, 1);       animation-timing-function: ease-in; }
+    54%  { transform: translateY(0)     scale(0.95, 1.05); animation-timing-function: ease-out; }
+    60%  { transform: translateY(0)     scale(1.1, 0.88);  animation-timing-function: ease-out; }
+    70%  { transform: translateY(-8px)  scale(0.97, 1.04); animation-timing-function: ease-in; }
+    80%  { transform: translateY(0)     scale(1.05, 0.95); animation-timing-function: ease-out; }
+    90%  { transform: translateY(0)     scale(1, 1); }
+    100% { transform: translateY(0)     scale(1, 1); }
+  }
+
+  #random-bg.jump {
+    animation: jump-anim 0.6s;
+  }
+  @font-face {
+    font-family: 'Uranus Pixel 11Px';
+    src: url('fonts/UranusPixel11Px.ttf') format('truetype'); 
+  }
+
+  #de-wrapper {
+    width: 100%; display: flex; justify-content: center; align-items: center;
+    font-family: Arial, sans-serif; position: relative; padding: 150px 0 50px 0; 
+    pointer-events: none; /* 核心修复：让外层容器鼠标穿透，不遮挡底部按钮 */
+  }
+  
+  #de-char-container {
+    position: relative; width: 700px; height: 700px;
+    display: flex; justify-content: center; align-items: flex-end; margin: 0 auto; 
+    pointer-events: none; 
+  }
+  
+  #de-character {
+    width: 100%; height: 100%; position: relative; z-index: 2; pointer-events: none;
+  }
+  
+  #de-character img {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    cursor: pointer; pointer-events: auto; z-index: 1;
+  }
+
+  #de-dialog-box {
+    position: absolute; 
+    bottom: calc(100% + -500px); 
+    left: 50%;
+    transform: translate(-50%, 0); 
+    width: 300px; 
+    margin-left: -20px; 
+    
+    border: 35px solid transparent; 
+    border-image: url('images/bubble.png') 35 fill stretch;
+    background-color: transparent; padding: 0; 
+    display: none; z-index: 10;
+    pointer-events: auto; /* 显示时才接收点击 */
+  }
+  
+  #de-dialog-box.show { display: block; }
+  #de-dialog-box::after, #de-dialog-box::before { display: none; }
+
+  #de-text { 
+    font-family: 'Uranus Pixel 11Px', monospace;
+    font-size: 18px; line-height: 1.8; color: #8B1B0D; font-weight: normal; 
+    -webkit-font-smoothing: none; padding: 10px 15px; 
+  }
+  
+  #de-choices { 
+    margin-top: 5px; display: flex; flex-direction: column; align-items: flex-start;
+    gap: 6px; padding: 0 15px 15px 15px;
+  }
+  
+  .de-choice-btn {
+    font-family: 'Uranus Pixel 11Px', monospace;
+    display: inline-block; background: transparent; color: #8B1B0D; 
+    border: none; border-radius: 0; padding: 0; margin: 0; font-size: 18px; 
+    font-weight: normal; -webkit-font-smoothing: none;
+    cursor: pointer; text-align: left; transition: none; line-height: 1.8; 
+  }
+  
+  .de-choice-btn:hover {
+    background: #8B1B0D;
+    color: #F4F47B;
+  }
+  #my-custom-menu {
+    display: none; position: fixed; z-index: 999999;
+    background-color: #2b2b2b; color: #fff;
+    border: 1px solid #555; border-radius: 6px;
+    padding: 6px; font-family: sans-serif; font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5); user-select: none;
+    min-width: 180px;
+  }
+  
+  .menu-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: 4px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .menu-item:hover { background-color: #444; }
+  .menu-item:active { background-color: #333; }
+  
+  .fake-switch {
+    width: 34px; height: 20px; background-color: #555;
+    border-radius: 20px; position: relative; transition: .3s;
+  }
+  .fake-switch::before {
+    content: ""; position: absolute; height: 14px; width: 14px;
+    left: 3px; bottom: 3px; background-color: white; 
+    transition: .3s; border-radius: 50%;
+  }
+  
+  .menu-item.active .fake-switch { background-color: #4CAF50; }
+  .menu-item.active .fake-switch::before { transform: translateX(14px); }
