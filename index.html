@@ -12,46 +12,55 @@
 <img src="images/lalala.png" id="Image1" alt=""></div>
 <!-- 鼠标闪粉 -->
 <div id="Html1" style="position:absolute;left:1937px;top:526px;width:75px;height:61px;z-index:1">
-<!-- 鼠标 ★ 星光特效（变小消失版） -->
+<!-- ================= 1. 鼠标星星特效模块 ================= -->
 <script>
 (function() {
-  // 保持你原来的配色
+  // 暴露给全局的控制器
+  window.SparkEffect = {
+    enabled: true, 
+    sparks: [],
+    clear: function() {
+      // 提供一个强制清理屏幕所有星星的方法
+      this.sparks.forEach(function(s) {
+        if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el);
+      });
+      this.sparks.length = 0; 
+    }
+  };
+
   var colours = ["#F4F47B", "#9A0D10", "#B0B000"];
-  var sparks = [];
+  var sparks = window.SparkEffect.sparks;
   var isAnimating = false;
   var lastSpawn = 0;
 
-  function spawn(x, y) {
+  function spawn(x, y, customVx, customVy) {
+    if (!window.SparkEffect.enabled) return; // 核心判断：关闭时绝不生成
+
     var el = document.createElement("span");
     el.innerText = "★";
-    
-    // 初始大小可以稍微大一点点，为了缩小过程更明显
-    var size = 14 + Math.random() * 14; 
+    var isBurst = (customVx !== undefined);
+    var size = isBurst ? (8 + Math.random() * 8) : (14 + Math.random() * 14); 
     
     el.style.cssText = 
-      "position: fixed;" +
-      "left: " + x + "px;" +
-      "top: " + y + "px;" +
+      "position: fixed; left: " + x + "px; top: " + y + "px;" +
       "color: " + colours[Math.floor(Math.random() * colours.length)] + ";" +
-      "font-size: " + size + "px;" +
-      "pointer-events: none;" +
-      "z-index: 99999;" +
-      "user-select: none;" +
-      "transform: translate(-50%, -50%);" +
-      "will-change: transform;";
+      "font-size: " + size + "px; pointer-events: none; z-index: 99999;" +
+      "user-select: none; transform: translate(-50%, -50%); will-change: transform;";
       
     document.body.appendChild(el);
 
+    var swayAmp = Math.random() * 0.8 + 0.2; 
+    var swayAngle = Math.random() * Math.PI * 2; 
+    var swaySpeed = 0.02 + Math.random() * 0.02; 
+
     sparks.push({
-      el: el,
-      x: x,
-      y: y,
-      vx: (Math.random() - 0.5) * 3, 
-      vy: Math.random() * 2 + 1,     
+      el: el, x: x, y: y,
+      vx: isBurst ? customVx : (Math.random() - 0.5) * 2, 
+      vy: isBurst ? customVy : (Math.random() * 1 + 0.5),     
       life: 1,                       
-      decay: 0.02 + Math.random() * 0.03, // 消散速度
-      rot: 0,
-      vrot: (Math.random() - 0.5) * 15    
+      decay: isBurst ? (0.003 + Math.random() * 0.003) : (0.015 + Math.random() * 0.01), 
+      rot: 0, vrot: (Math.random() - 0.5) * 10,
+      isBurst: isBurst, swayAmp: swayAmp, swayAngle: swayAngle, swaySpeed: swaySpeed
     });
 
     if (!isAnimating) {
@@ -60,17 +69,33 @@
     }
   }
 
+  function spawnBurst(x, y) {
+    if (!window.SparkEffect.enabled) return;
+    var burstCount = 15; 
+    for (var i = 0; i < burstCount; i++) {
+      var angle = Math.random() * Math.PI - Math.PI; 
+      var speed = Math.random() * 3 + 1; 
+      var vx = Math.cos(angle) * speed;
+      var vy = Math.sin(angle) * speed - 1.5; 
+      spawn(x, y, vx, vy);
+    }
+  }
+
   function update() {
     for (var i = sparks.length - 1; i >= 0; i--) {
       var s = sparks[i];
+      if (s.isBurst) {
+        s.vx *= 0.97; s.vy *= 0.97; s.vy += 0.06; 
+        s.swayAngle += s.swaySpeed;
+        s.x += s.vx + (Math.sin(s.swayAngle) * s.swayAmp);
+        s.y += s.vy;
+      } else {
+        s.x += s.vx; s.y += s.vy;
+      }
       
-      // 物理更新
-      s.x += s.vx;
-      s.y += s.vy;
       s.rot += s.vrot;
       s.life -= s.decay;
 
-      // 生命值为 0 时移除
       if (s.life <= 0) {
         if (s.el.parentNode) s.el.parentNode.removeChild(s.el);
         sparks.splice(i, 1);
@@ -79,8 +104,8 @@
 
       s.el.style.left = s.x + "px";
       s.el.style.top = s.y + "px";
-      // 注意：这里去掉了 opacity，只用 scale 变小，并保留旋转效果
-      s.el.style.transform = "translate(-50%, -50%) scale(" + s.life + ") rotate(" + s.rot + "deg)";
+      var scale = s.isBurst ? Math.min(1, s.life / 0.6) : s.life;
+      s.el.style.transform = "translate(-50%, -50%) scale(" + scale + ") rotate(" + s.rot + "deg)";
     }
 
     if (sparks.length > 0) {
@@ -90,21 +115,33 @@
     }
   }
 
-  // 监听鼠标滑动
   document.addEventListener("mousemove", function(e) {
+    if (!window.SparkEffect.enabled) return;
     var now = Date.now();
-    if (now - lastSpawn < 30) return; // 节流
+    if (now - lastSpawn < 30) return; 
     lastSpawn = now;
     spawn(e.clientX, e.clientY);
   });
+
+  // 【关键】如果点击的是我们的右键菜单，绝对不要爆星星
+  document.addEventListener("click", function(e) {
+    if (e.target.closest('#my-custom-menu')) return; 
+    spawnBurst(e.clientX, e.clientY);
+  });
+
+  document.addEventListener("touchstart", function(e) {
+    if (!window.SparkEffect.enabled) return;
+    if (e.touches.length > 0) spawnBurst(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
 })();
 </script></div>
 <div id="wb_Image2" style="position:absolute;left:479px;top:8px;width:1431px;height:900px;z-index:2;">
 <img src="images/thing.png" id="Image2" alt=""></div>
 <div id="wb_Image3" style="position:absolute;left:0px;top:0px;width:443px;height:310px;z-index:3;">
-<img src="images/logo.gif" id="Image3" alt=""></div>
+<a href="./index.html"><img src="images/logo.gif" id="Image3" alt=""></a></div>
 <div id="wb_ThemeableButton1" style="position:absolute;left:2px;top:339px;width:201px;height:61px;z-index:4;">
-<a class="ui-button ui-corner-all" id="ThemeableButton1" href="" style="width:100%;height:100%;">ABOUT ME</a></div>
+<a class="ui-button ui-corner-all" id="ThemeableButton1" href="./aboutme.html" style="width:100%;height:100%;">ABOUT ME</a></div>
 <div id="wb_Image4" style="position:absolute;left:22px;top:357px;width:26px;height:23px;z-index:5;">
 <img src="images/时间轴 10001.png" id="Image4" alt=""></div>
 <div id="wb_ThemeableButton2" style="position:absolute;left:253px;top:339px;width:201px;height:61px;z-index:6;">
@@ -889,7 +926,67 @@
     document.addEventListener('touchcancel', stopDrag);
   })();
 </script></div>
-<div style="z-index:46">
+<!-- 面板 -->
+<div id="Html12" style="position:absolute;left:1966px;top:861px;width:100px;height:100px;z-index:46">
+<!-- ================= 2. 自定义右键菜单模块 ================= -->
+
+<div id="my-custom-menu">
+  <div class="menu-item active" id="menu-spark-toggle">
+    <span>✨ 鼠标星星特效</span>
+    <div class="fake-switch"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var menu = document.getElementById('my-custom-menu');
+  var toggleRow = document.getElementById('menu-spark-toggle');
+
+  // 1. 全局拦截右键（核心修复）
+  document.addEventListener('contextmenu', function(e) {
+    e.preventDefault(); // 永远禁止浏览器默认菜单弹出
+    
+    // 如果你是在自定义菜单里面点的右键，直接返回，不重新弹菜单
+    if (menu.contains(e.target)) {
+      return; 
+    }
+    
+    // 计算位置防止溢出屏幕
+    var x = e.clientX; var y = e.clientY;
+    var menuWidth = 180; var menuHeight = 60; 
+    
+    if (x + menuWidth > window.innerWidth) x -= menuWidth;
+    if (y + menuHeight > window.innerHeight) y -= menuHeight;
+
+    menu.style.left = x + 'px';
+    menu.style.top = y + 'px';
+    menu.style.display = 'block';
+  });
+
+  // 2. 点击页面其他地方，隐藏面板
+  document.addEventListener('mousedown', function(e) {
+    if (!menu.contains(e.target)) {
+      menu.style.display = 'none';
+    }
+  });
+
+  // 3. 点击整行进行开关切换
+  toggleRow.addEventListener('click', function(e) {
+    e.stopPropagation(); 
+    
+    var isNowActive = toggleRow.classList.toggle('active');
+    
+    if (window.SparkEffect) {
+      window.SparkEffect.enabled = isNowActive;
+      if (!isNowActive) {
+        window.SparkEffect.clear();
+      }
+    }
+  });
+
+})();
+</script></div>
+<div style="z-index:47">
 <script>
 var disabled_message = "";
 document.oncontextmenu = function() 
