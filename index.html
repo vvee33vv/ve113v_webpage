@@ -935,10 +935,10 @@
 </script></div>
 <!-- 面板 -->
 <div id="Html12" style="position:absolute;left:1966px;top:861px;width:100px;height:100px;z-index:46">
-<!-- ================= 全局无缝播放 & 右键菜单模块 ================= -->
+<!-- ================= 网站终极全局模块 ================= -->
 
+<!-- 进度条与右键菜单 HTML 结构 -->
 <div id="pjax-progress"></div>
-
 <div id="my-custom-menu">
   <div class="menu-item" id="menu-spark-toggle">
     <div class="menu-inner"><span>鼠标星星特效 (开)</span></div>
@@ -950,45 +950,129 @@
 
 <script>
 (function() {
-  // ==========================================
-  // 1. 全局音频引擎
-  // ==========================================
-  if (!window.__GlobalAudioState__) {
-    window.__GlobalAudioState__ = {
-      index: 0,
-      list: [
-        { name: "迷你世界MC要结婚了", src: "audio/迷你世界MC要结婚了.mp3" },
-      ],
-      audio: new Audio(),
-      started: false
-    };
+  // =========================================================================
+  // 防止 Pjax 切页时重复初始化（保持全局唯一实例）
+  // =========================================================================
+  if (window.__GlobalSiteModuleInitialized__) return;
+  window.__GlobalSiteModuleInitialized__ = true;
 
-    window.__GlobalAudioState__.audio.addEventListener('ended', function() {
-      const state = window.__GlobalAudioState__;
-      state.index = (state.index + 1) % state.list.length;
-      state.audio.src = state.list[state.index].src;
-      state.audio.play();
-    });
-
-    window.__GlobalAudioState__.audio.addEventListener('play', () => {
-      if (window.updateMenuMusicUI) window.updateMenuMusicUI('暂停');
-    });
-    window.__GlobalAudioState__.audio.addEventListener('pause', () => {
-      if (window.updateMenuMusicUI) window.updateMenuMusicUI('播放');
-    });
-  }
-
-  window.updateMenuMusicUI = function(status) {
-    const state = window.__GlobalAudioState__;
-    const musicToggle = document.getElementById('menu-music-toggle');
-    if (!musicToggle || !state) return;
-    const name = state.list[state.index] ? state.list[state.index].name : "准备就绪";
-    musicToggle.querySelector('.menu-inner span').innerHTML = `音乐播放器：${name}（${status}）`;
+  // =========================================================================
+  // 【模块 1】全局音频引擎 (切页不断音，手动点击播放)
+  // =========================================================================
+  const AudioState = {
+    index: 0,
+    list: [
+      { name: "迷你世界MC要结婚了", src: "audio/迷你世界MC要结婚了.mp3" },
+    ],
+    audio: new Audio(),
+    started: false
   };
 
-  // ==========================================
-  // 2. 重绑菜单点击事件
-  // ==========================================
+  AudioState.audio.addEventListener('ended', function() {
+    AudioState.index = (AudioState.index + 1) % AudioState.list.length;
+    AudioState.audio.src = AudioState.list[AudioState.index].src;
+    AudioState.audio.play();
+  });
+
+  AudioState.audio.addEventListener('play', () => updateMenuMusicUI('暂停'));
+  AudioState.audio.addEventListener('pause', () => updateMenuMusicUI('播放'));
+
+  function updateMenuMusicUI(status) {
+    const musicToggle = document.getElementById('menu-music-toggle');
+    if (!musicToggle) return;
+    const name = AudioState.list[AudioState.index] ? AudioState.list[AudioState.index].name : "准备就绪";
+    musicToggle.querySelector('.menu-inner span').innerHTML = `音乐播放器：${name}（${status}）`;
+  }
+
+  // =========================================================================
+  // 【模块 2】鼠标星星特效 (全局单例，防堆叠)
+  // =========================================================================
+  window.SparkEffect = {
+    enabled: true,
+    sparks: [],
+    clear: function() {
+      this.sparks.forEach(s => { if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el); });
+      this.sparks.length = 0; 
+    }
+  };
+
+  const colours = ["#F4F47B", "#9A0D10", "#B0B000"];
+  const sparks = window.SparkEffect.sparks;
+  let isAnimating = false;
+  let lastSpawn = 0;
+
+  function spawn(x, y, customVx, customVy) {
+    if (!window.SparkEffect.enabled || sparks.length > 400) return;
+    const el = document.createElement("span");
+    el.innerText = "★";
+    const isBurst = (customVx !== undefined);
+    const size = isBurst ? (8 + Math.random() * 8) : (14 + Math.random() * 14); 
+    
+    el.style.cssText = `position:fixed; left:${x}px; top:${y}px; color:${colours[Math.floor(Math.random()*colours.length)]}; font-size:${size}px; pointer-events:none; z-index:99999; user-select:none; transform:translate(-50%,-50%); will-change:transform;`;
+    document.body.appendChild(el);
+
+    sparks.push({
+      el: el, x: x, y: y,
+      vx: isBurst ? customVx : (Math.random() - 0.5) * 2, 
+      vy: isBurst ? customVy : (Math.random() * 1 + 0.5),     
+      life: 1, decay: isBurst ? (0.003 + Math.random()*0.003) : (0.015 + Math.random()*0.01), 
+      rot: 0, vrot: (Math.random() - 0.5) * 10, isBurst: isBurst,
+      swayAmp: Math.random() * 0.8 + 0.2, swayAngle: Math.random() * Math.PI * 2, swaySpeed: 0.02 + Math.random() * 0.02
+    });
+
+    if (!isAnimating) {
+      isAnimating = true;
+      requestAnimationFrame(updateSparks);
+    }
+  }
+
+  function updateSparks() {
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      let s = sparks[i];
+      if (s.isBurst) {
+        s.vx *= 0.97; s.vy *= 0.97; s.vy += 0.06; 
+        s.swayAngle += s.swaySpeed;
+        s.x += s.vx + (Math.sin(s.swayAngle) * s.swayAmp);
+        s.y += s.vy;
+      } else {
+        s.x += s.vx; s.y += s.vy;
+      }
+      
+      s.rot += s.vrot; s.life -= s.decay;
+
+      if (s.life <= 0) {
+        if (s.el.parentNode) s.el.parentNode.removeChild(s.el);
+        sparks.splice(i, 1);
+        continue;
+      }
+      s.el.style.left = s.x + "px"; s.el.style.top = s.y + "px";
+      let scale = s.isBurst ? Math.min(1, s.life / 0.6) : s.life;
+      s.el.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${s.rot}deg)`;
+    }
+    if (sparks.length > 0) requestAnimationFrame(updateSparks);
+    else isAnimating = false;
+  }
+
+  // 绑定全局鼠标事件
+  document.addEventListener("mousemove", function(e) {
+    if (!window.SparkEffect.enabled) return;
+    let now = Date.now(); if (now - lastSpawn < 30) return; 
+    lastSpawn = now; spawn(e.clientX, e.clientY);
+  });
+
+  document.addEventListener("click", function(e) {
+    if (e.target.closest('#my-custom-menu')) return; // 点在菜单上不爆星星
+    if (!window.SparkEffect.enabled) return;
+    for (let i = 0; i < 15; i++) {
+      let angle = Math.random() * Math.PI - Math.PI; 
+      let speed = Math.random() * 3 + 1; 
+      spawn(e.clientX, e.clientY, Math.cos(angle)*speed, Math.sin(angle)*speed - 1.5);
+    }
+  });
+
+  // =========================================================================
+  // 【模块 3】右键菜单事件绑定 (支持 Pjax 重新挂载)
+  // =========================================================================
   window.rebindMenuButtons = function() {
     const sparkT = document.getElementById('menu-spark-toggle');
     const musicT = document.getElementById('menu-music-toggle');
@@ -996,8 +1080,7 @@
     if (sparkT) {
       sparkT.onclick = function(e) {
         e.stopPropagation(); 
-        if (!window.SparkEffect) return;
-        var isNowActive = !window.SparkEffect.enabled;
+        let isNowActive = !window.SparkEffect.enabled;
         window.SparkEffect.enabled = isNowActive;
         sparkT.querySelector('span').innerText = `鼠标星星特效 (${isNowActive ? '开' : '关'})`;
         if (!isNowActive) window.SparkEffect.clear();
@@ -1007,140 +1090,128 @@
     if (musicT) {
       musicT.onclick = function(e) {
         e.stopPropagation();
-        const state = window.__GlobalAudioState__;
-        if (!state) return;
-        
-        if (state.audio.paused) {
-          if (!state.started && state.list.length > 0) {
-            state.audio.src = state.list[state.index].src;
-            state.started = true;
+        if (AudioState.audio.paused) {
+          if (!AudioState.started && AudioState.list.length > 0) {
+            AudioState.audio.src = AudioState.list[AudioState.index].src;
+            AudioState.started = true;
           }
-          state.audio.play().catch(err => {
-            console.warn("播放失败", err);
-            alert("音乐播放失败！请检查你的 audio/1.mp3 路径是否存在。");
-          });
+          AudioState.audio.play().catch(err => alert("音乐播放失败！请检查音频路径是否存在。"));
         } else {
-          state.audio.pause();
+          AudioState.audio.pause();
         }
       };
     }
-    
-    const state = window.__GlobalAudioState__;
-    window.updateMenuMusicUI(state.audio.paused ? '播放' : '暂停');
+    updateMenuMusicUI(AudioState.audio.paused ? '播放' : '暂停');
   };
+  
+  window.rebindMenuButtons(); // 初始绑定
 
-  window.rebindMenuButtons();
-
-  // ==========================================
-  // 3. 全局拦截右键
-  // ==========================================
-  if (!window.__ContextMenuBound__) {
-    window.__ContextMenuBound__ = true;
+  document.addEventListener('contextmenu', function(e) {
+    e.preventDefault(); 
+    const m = document.getElementById('my-custom-menu');
+    if (!m || m.contains(e.target)) return;
     
-    document.addEventListener('contextmenu', function(e) {
-      e.preventDefault(); 
-      const m = document.getElementById('my-custom-menu');
-      if (!m || m.contains(e.target)) return;
+    let x = e.clientX, y = e.clientY;
+    let menuWidth = 380, menuHeight = 100; 
+    if (x + menuWidth > window.innerWidth) x -= menuWidth;
+    if (y + menuHeight > window.innerHeight) y -= menuHeight;
+    m.style.left = x + 'px'; m.style.top = y + 'px'; m.style.display = 'block';
+  });
+
+  document.addEventListener('mousedown', function(e) {
+    const m = document.getElementById('my-custom-menu');
+    if (m && !m.contains(e.target)) m.style.display = 'none';
+  });
+
+  // =========================================================================
+  // 【模块 4】智能 Pjax 无刷新跳转 (彻底修复排版崩坏)
+  // =========================================================================
+  async function loadPjax(url) {
+    try {
+      const pb = document.getElementById('pjax-progress');
+      if(pb) { pb.style.opacity = '1'; pb.style.width = '30%'; }
+
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("网络请求失败");
+      const html = await response.text();
       
-      var x = e.clientX; var y = e.clientY;
-      var menuWidth = 380; var menuHeight = 100; 
+      if(pb) pb.style.width = '70%';
       
-      if (x + menuWidth > window.innerWidth) x -= menuWidth;
-      if (y + menuHeight > window.innerHeight) y -= menuHeight;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
 
-      m.style.left = x + 'px';
-      m.style.top = y + 'px';
-      m.style.display = 'block';
-    });
-
-    document.addEventListener('mousedown', function(e) {
-      const m = document.getElementById('my-custom-menu');
-      if (m && !m.contains(e.target)) m.style.display = 'none';
-    });
-  }
-
-  // ==========================================
-  // 4. 无刷新跳转 (Pjax)
-  // ==========================================
-  if (!window.__PjaxBound__) {
-    window.__PjaxBound__ = true;
-    
-    async function loadPjax(url) {
-      try {
-        const pb = document.getElementById('pjax-progress');
-        if(pb) { pb.style.opacity = '1'; pb.style.width = '30%'; }
-
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("网络请求失败");
-        const html = await response.text();
-        
-        if(pb) pb.style.width = '70%';
-        
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(html, 'text/html');
-
-        document.title = doc.title;
-        
-        const currentMenu = document.getElementById('my-custom-menu');
-        const currentPB = document.getElementById('pjax-progress');
-        if (currentMenu) currentMenu.remove();
-        if (currentPB) currentPB.remove();
-
-        document.body.innerHTML = doc.body.innerHTML;
-
-        if (currentMenu) document.body.appendChild(currentMenu);
-        if (currentPB) document.body.appendChild(currentPB);
-
-        if (window.rebindMenuButtons) window.rebindMenuButtons();
-
-        window.history.pushState({}, '', url);
-        window.scrollTo(0, 0);
-        
-        if(pb) {
-          pb.style.width = '100%';
-          setTimeout(() => {
-            pb.style.opacity = '0';
-            setTimeout(() => pb.style.width = '0%', 300);
-          }, 200);
+      // 1. 【核心修复】同步新页面 <head> 里的样式表 (防止排版崩坏)
+      const newStyles = doc.querySelectorAll('link[rel="stylesheet"], style');
+      newStyles.forEach(newStyle => {
+        // 如果当前 head 里没有这个样式，就插进去
+        if (!document.head.querySelector(`[href="${newStyle.getAttribute('href')}"]`) && !document.head.innerHTML.includes(newStyle.outerHTML)) {
+            document.head.appendChild(newStyle.cloneNode(true));
         }
+      });
 
-        const scripts = doc.body.querySelectorAll('script');
-        scripts.forEach(oldScript => {
-          if (oldScript.innerHTML.includes('__GlobalAudioState__') || oldScript.innerHTML.includes('__PjaxBound__')) return;
-          
-          const newScript = document.createElement('script');
-          Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-          newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-          document.body.appendChild(newScript);
-        });
-
-      } catch (error) {
-        console.error('Pjax 加载失败，回退到普通跳转。', error);
-        window.location.href = url; 
-      }
-    }
-
-    document.addEventListener('click', function(e) {
-      const link = e.target.closest('a');
-      if (!link || !link.href || link.target === '_blank' || link.hasAttribute('download') || e.ctrlKey || e.metaKey || link.getAttribute('href').startsWith('#') || link.getAttribute('href').startsWith('javascript:')) return;
+      document.title = doc.title;
       
-      if (link.hostname === window.location.hostname) {
-        e.preventDefault(); 
-        loadPjax(link.href); 
+      // 2. 保护全局菜单不被销毁
+      const currentMenu = document.getElementById('my-custom-menu');
+      const currentPB = document.getElementById('pjax-progress');
+      if (currentMenu) currentMenu.remove();
+      if (currentPB) currentPB.remove();
+
+      // 3. 彻底清空旧 DOM 并替换（防止旧节点影响 flex 布局）
+      document.body.innerHTML = '';
+      while (doc.body.firstChild) {
+          document.body.appendChild(doc.body.firstChild);
       }
-    });
 
-    window.addEventListener('popstate', function() {
-      loadPjax(window.location.href);
-    });
+      // 4. 重新挂载全局菜单
+      if (currentMenu) document.body.appendChild(currentMenu);
+      if (currentPB) document.body.appendChild(currentPB);
+      window.rebindMenuButtons(); // 重新绑定点击事件
+
+      window.history.pushState({}, '', url);
+      window.scrollTo(0, 0);
+      
+      if(pb) {
+        pb.style.width = '100%';
+        setTimeout(() => {
+          pb.style.opacity = '0';
+          setTimeout(() => pb.style.width = '0%', 300);
+        }, 200);
+      }
+
+      // 5. 执行新页面里的 <script>（跳过全局模块避免死循环）
+      const scripts = doc.body.querySelectorAll('script');
+      scripts.forEach(oldScript => {
+        if (oldScript.innerHTML.includes('__GlobalSiteModuleInitialized__')) return;
+        const newScript = document.createElement('script');
+        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+        newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+        document.body.appendChild(newScript);
+      });
+
+    } catch (error) {
+      console.error('Pjax 失败，回退到普通跳转', error);
+      window.location.href = url; 
+    }
   }
 
-  if(window.location.protocol === 'file:') {
-    console.warn("【重要提示】本地 file:// 双击打开无法测试 Pjax 无刷新。请上传至网络（如 GitHub Pages）测试。");
-  }
+  document.addEventListener('click', function(e) {
+    const link = e.target.closest('a');
+    if (!link || !link.href || link.target === '_blank' || link.hasAttribute('download') || e.ctrlKey || e.metaKey || link.getAttribute('href').startsWith('#') || link.getAttribute('href').startsWith('javascript:')) return;
+    
+    if (link.hostname === window.location.hostname) {
+      e.preventDefault(); 
+      loadPjax(link.href); 
+    }
+  });
+
+  window.addEventListener('popstate', function() {
+    loadPjax(window.location.href);
+  });
 
 })();
-</script></div>
+</script>
+<!-- ================= 终极全局模块结束 ================= --></div>
 <div style="z-index:47">
 <script>
 var disabled_message = "";
