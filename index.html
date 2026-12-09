@@ -4,21 +4,23 @@
 <meta charset="UTF-8">
 <title>VE113V Webpage</title>
 <style>
-  /* 外壳页面基础样式：去掉所有白边，让 iframe 完全铺满屏幕 */
+  /* 去掉所有白边，让 iframe 完全铺满屏幕 */
   body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1e1e1e; }
-  iframe { width: 100%; height: 100%; border: none; display: block; }
+  #main-frame { width: 100%; height: 100%; border: none; display: block; }
 </style>
 </head>
 <body>
 
-  <!-- 隐藏的全局音乐播放器 -->
+  <!-- 隐藏的全局音乐播放器，永远不会刷新 -->
   <audio id="global-audio"></audio>
 
-  <!-- 你的网站内容都在这里，默认加载 home.html -->
-  <iframe id="main-frame" src="home.html"></iframe>
+  <!-- 你的网站内容，默认加载 homepage.html -->
+  <iframe id="main-frame" src="homepage.html"></iframe>
 
   <script>
     const audio = document.getElementById('global-audio');
+    
+    // 你的歌曲列表
     const playlist = [
       { name: "Ala-Joep Beving", src: "audio/Ala-Joep Beving.mp3" },
       { name: "Care-TEMPOREX", src: "audio/Care-TEMPOREX.mp3" },
@@ -45,6 +47,7 @@
     audio.addEventListener('play', () => { sessionStorage.setItem('bgm_playing', 'true'); notifyChild(); });
     audio.addEventListener('pause', () => { sessionStorage.setItem('bgm_playing', 'false'); notifyChild(); });
 
+    // 自动切下一首
     audio.addEventListener('ended', () => {
       currentIndex = (currentIndex + 1) % playlist.length;
       audio.src = playlist[currentIndex].src;
@@ -52,6 +55,7 @@
       notifyChild();
     });
 
+    // 恢复上次状态
     if (sessionStorage.getItem('bgm_playing') === 'true') {
       audio.addEventListener('loadedmetadata', function onMeta() {
         audio.currentTime = savedTime;
@@ -60,6 +64,7 @@
       });
     }
 
+    // 提供给 iframe 子页面调用的 API
     window.GlobalPlayer = {
       toggle: () => { audio.paused ? audio.play().catch(e=>alert("播放失败")) : audio.pause(); },
       next: () => {

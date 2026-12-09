@@ -1067,7 +1067,7 @@ document.onmousedown = function md(e)
       }
     }
   });
-</script><!-- ================= 子页面代（放入所有子页面底部） ================= -->
+</script><!-- ================= 子页面公用代码（放入所有子页面底部） ================= -->
 
 <div id="my-custom-menu">
   <div class="menu-item" id="menu-spark-toggle">
@@ -1090,7 +1090,7 @@ document.onmousedown = function md(e)
   if (window.__ChildPageInitialized__) return;
   window.__ChildPageInitialized__ = true;
 
-  // ---- 星星特效 ----
+  // ---- 1. 星星特效 ----
   var savedSparkState = localStorage.getItem('vve_spark_enabled');
   var initialSparkState = savedSparkState === null ? true : (savedSparkState === 'true');
   window.SparkEffect = {
@@ -1133,7 +1133,7 @@ document.onmousedown = function md(e)
     for (var i = 0; i < 15; i++) { var angle = Math.random()*Math.PI-Math.PI; var speed = Math.random()*3+1; spawn(e.clientX, e.clientY, Math.cos(angle)*speed, Math.sin(angle)*speed-1.5); }
   });
 
-  // ---- 通信与音乐 UI ----
+  // ---- 2. 通信与音乐 UI ----
   window.updateMusicPanelUI = function() {
     if (window.parent && window.parent.GlobalPlayer) {
       var status = window.parent.GlobalPlayer.getStatus();
@@ -1147,7 +1147,7 @@ document.onmousedown = function md(e)
   document.getElementById('music-play-pause').onclick = function(e) { e.stopPropagation(); if(window.parent.GlobalPlayer) window.parent.GlobalPlayer.toggle(); };
   document.getElementById('music-next').onclick = function(e) { e.stopPropagation(); if(window.parent.GlobalPlayer) window.parent.GlobalPlayer.next(); };
 
-  // ---- 右键菜单 ----
+  // ---- 3. 右键菜单 ----
   var sparkT = document.getElementById('menu-spark-toggle');
   var sparkText = document.getElementById('spark-status-text');
   if (sparkText) sparkText.innerText = '鼠标星星特效 (' + (window.SparkEffect.enabled ? '开' : '关') + ')';
