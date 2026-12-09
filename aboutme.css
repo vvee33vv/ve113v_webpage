@@ -1150,6 +1150,47 @@ input, textarea {
     background: #8B1B0D;
     color: #F4F47B;
   }
+  .example-hover-module {
+    position: relative;
+    display: inline-block;
+    /* 防止图片被鼠标选中出现蓝色高亮 */
+    user-select: none; 
+    /* 防止图片被鼠标拖拽 */
+    -webkit-user-drag: none; 
+    /* 鼠标移上去保持默认箭头，不变手型，暗示不可点击 */
+    cursor: default; 
+    vertical-align: middle;
+  }
+
+  .example-hover-module img {
+    display: block;
+    max-width: 100%; /* 防止图片撑破排版 */
+    height: auto;
+    /* 穿透图片本身的鼠标事件，由外层 div 统一接管 */
+    pointer-events: none; 
+  }
+
+  /* 默认显示的图 */
+  .example-hover-module .img-default {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 悬浮时显示的图（绝对定位盖在上面） */
+  .example-hover-module .img-hover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    opacity: 0; /* 默认完全隐藏 */
+  }
+
+  /* 【核心】鼠标悬浮时，瞬间显示例会3（无过渡动画，硬切） */
+  .example-hover-module:hover .img-hover {
+    opacity: 1; 
+  }
   /* ========== 1. 字体引入 ========== */
   @font-face {
     font-family: 'Uranus Pixel 11Px';
@@ -1220,44 +1261,3 @@ input, textarea {
     opacity: 0; /* 硬切，无过渡 */
   }
   .example-hover-module:hover .img-hover { opacity: 1; }
-  .example-hover-module {
-    position: relative;
-    display: inline-block;
-    /* 防止图片被鼠标选中出现蓝色高亮 */
-    user-select: none; 
-    /* 防止图片被鼠标拖拽 */
-    -webkit-user-drag: none; 
-    /* 鼠标移上去保持默认箭头，不变手型，暗示不可点击 */
-    cursor: default; 
-    vertical-align: middle;
-  }
-
-  .example-hover-module img {
-    display: block;
-    max-width: 100%; /* 防止图片撑破排版 */
-    height: auto;
-    /* 穿透图片本身的鼠标事件，由外层 div 统一接管 */
-    pointer-events: none; 
-  }
-
-  /* 默认显示的图 */
-  .example-hover-module .img-default {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* 悬浮时显示的图（绝对定位盖在上面） */
-  .example-hover-module .img-hover {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 2;
-    opacity: 0; /* 默认完全隐藏 */
-  }
-
-  /* 【核心】鼠标悬浮时，瞬间显示例会3（无过渡动画，硬切） */
-  .example-hover-module:hover .img-hover {
-    opacity: 1; 
-  }
