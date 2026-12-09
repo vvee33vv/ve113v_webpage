@@ -205,7 +205,84 @@
 <h1 id="Heading5">PAGES!</h1></div>
 <div id="wb_Heading6" style="position:absolute;left:451px;top:10px;width:196px;height:42px;z-index:32;">
 <h1 id="Heading6">HOMEPAGE</h1></div>
+<!-- 背景流动 -->
+<!-- 湍流背景动效脚本（平缓横向流动·原图尺寸版） -->
+<script>
+(function() {
+  if (document.getElementById('js-bg-wrapper')) return;
 
+  // 1. 移除 body 原背景
+  document.body.style.backgroundImage = 'none';
+  document.body.style.backgroundColor = '#FFFFFF';
+
+  // 2. 创建裁剪容器
+  var wrapper = document.createElement('div');
+  wrapper.id = 'js-bg-wrapper';
+  wrapper.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -9999; pointer-events: none; overflow: hidden; background-color: #FFF;';
+
+  // 3. 创建滤镜层（保持原始尺寸）
+  var filterLayer = document.createElement('div');
+  filterLayer.style.cssText = 'position: absolute; left: -100px; top: -100px; width: calc(100% + 200px); height: calc(100% + 200px); ' +
+    'background-image: url("images/BG.png"); background-repeat: repeat; background-position: 100px 100px; ' +
+    'filter: url(#js-water-flow); -webkit-filter: url(#js-water-flow);';
+
+  wrapper.appendChild(filterLayer);
+
+  // 4. 动态注入 SVG 滤镜
+  var svgNS = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(svgNS, "svg");
+  svg.style.cssText = 'position: absolute; width: 0; height: 0; pointer-events: none;';
+  
+  var defs = document.createElementNS(svgNS, "defs");
+  var filter = document.createElementNS(svgNS, "filter");
+  filter.setAttribute("id", "js-water-flow");
+  filter.setAttribute("x", "-20%");
+  filter.setAttribute("y", "-20%");
+  filter.setAttribute("width", "140%");
+  filter.setAttribute("height", "140%");
+  filter.setAttribute("color-interpolation-filters", "sRGB");
+
+  // 生成湍流（固定频率，防止画面抖动）
+  var turbulence = document.createElementNS(svgNS, "feTurbulence");
+  turbulence.setAttribute("type", "fractalNoise");
+  turbulence.setAttribute("baseFrequency", "0.012 0.010"); 
+  turbulence.setAttribute("numOctaves", "1"); 
+  turbulence.setAttribute("seed", "5");
+  turbulence.setAttribute("result", "noise");
+
+  // 施加位移
+  var displacement = document.createElementNS(svgNS, "feDisplacementMap");
+  displacement.setAttribute("in", "SourceGraphic");
+  displacement.setAttribute("in2", "noise");
+  displacement.setAttribute("scale", "24"); 
+  displacement.setAttribute("xChannelSelector", "R");
+  displacement.setAttribute("yChannelSelector", "G");
+
+  filter.appendChild(turbulence);
+  filter.appendChild(displacement);
+  defs.appendChild(filter);
+  svg.appendChild(defs);
+
+  // 5. 插入 DOM
+  document.body.insertBefore(wrapper, document.body.firstChild);
+  document.body.insertBefore(svg, document.body.firstChild);
+
+  // 6. 平缓匀速横向平移
+  var posX = 100;
+  var speedX = 0.2; // 【已调整】比之前稍微快一点点，保持匀速
+
+  function animate() {
+    posX += speedX; 
+    
+    // Y 轴固定为 100px，只让 X 轴动
+    filterLayer.style.backgroundPosition = posX + 'px 100px';
+    
+    requestAnimationFrame(animate);
+  }
+  
+  requestAnimationFrame(animate);
+})();
+</script>
 <!-- 鼠标 -->
 <div id="Html3" style="position:absolute;left:1979px;top:611px;width:75px;height:61px;z-index:34">
 <!-- 自定义图片鼠标指针 -->
@@ -959,83 +1036,7 @@ document.onmousedown = function md(e)
 }
 </script>
 </div>
-<!-- 湍流背景动效脚本（平缓横向流动·原图尺寸版） -->
-<script>
-(function() {
-  if (document.getElementById('js-bg-wrapper')) return;
-
-  // 1. 移除 body 原背景
-  document.body.style.backgroundImage = 'none';
-  document.body.style.backgroundColor = '#FFFFFF';
-
-  // 2. 创建裁剪容器
-  var wrapper = document.createElement('div');
-  wrapper.id = 'js-bg-wrapper';
-  wrapper.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: -9999; pointer-events: none; overflow: hidden; background-color: #FFF;';
-
-  // 3. 创建滤镜层（保持原始尺寸）
-  var filterLayer = document.createElement('div');
-  filterLayer.style.cssText = 'position: absolute; left: -100px; top: -100px; width: calc(100% + 200px); height: calc(100% + 200px); ' +
-    'background-image: url("images/BG.png"); background-repeat: repeat; background-position: 100px 100px; ' +
-    'filter: url(#js-water-flow); -webkit-filter: url(#js-water-flow);';
-
-  wrapper.appendChild(filterLayer);
-
-  // 4. 动态注入 SVG 滤镜
-  var svgNS = "http://www.w3.org/2000/svg";
-  var svg = document.createElementNS(svgNS, "svg");
-  svg.style.cssText = 'position: absolute; width: 0; height: 0; pointer-events: none;';
-  
-  var defs = document.createElementNS(svgNS, "defs");
-  var filter = document.createElementNS(svgNS, "filter");
-  filter.setAttribute("id", "js-water-flow");
-  filter.setAttribute("x", "-20%");
-  filter.setAttribute("y", "-20%");
-  filter.setAttribute("width", "140%");
-  filter.setAttribute("height", "140%");
-  filter.setAttribute("color-interpolation-filters", "sRGB");
-
-  // 生成湍流（固定频率，防止画面抖动）
-  var turbulence = document.createElementNS(svgNS, "feTurbulence");
-  turbulence.setAttribute("type", "fractalNoise");
-  turbulence.setAttribute("baseFrequency", "0.012 0.010"); 
-  turbulence.setAttribute("numOctaves", "1"); 
-  turbulence.setAttribute("seed", "5");
-  turbulence.setAttribute("result", "noise");
-
-  // 施加位移
-  var displacement = document.createElementNS(svgNS, "feDisplacementMap");
-  displacement.setAttribute("in", "SourceGraphic");
-  displacement.setAttribute("in2", "noise");
-  displacement.setAttribute("scale", "24"); 
-  displacement.setAttribute("xChannelSelector", "R");
-  displacement.setAttribute("yChannelSelector", "G");
-
-  filter.appendChild(turbulence);
-  filter.appendChild(displacement);
-  defs.appendChild(filter);
-  svg.appendChild(defs);
-
-  // 5. 插入 DOM
-  document.body.insertBefore(wrapper, document.body.firstChild);
-  document.body.insertBefore(svg, document.body.firstChild);
-
-  // 6. 平缓匀速横向平移
-  var posX = 100;
-  var speedX = 0.2; // 【已调整】比之前稍微快一点点，保持匀速
-
-  function animate() {
-    posX += speedX; 
-    
-    // Y 轴固定为 100px，只让 X 轴动
-    filterLayer.style.backgroundPosition = posX + 'px 100px';
-    
-    requestAnimationFrame(animate);
-  }
-  
-  requestAnimationFrame(animate);
-})();
-</script><!-- 禁止图片拖动脚本 -->
+<!-- 禁止图片拖动脚本 -->
 <script>
   // 监听全局的 dragstart 事件（也就是开始拖动的瞬间）
   document.addEventListener('dragstart', function(e) {
