@@ -723,9 +723,8 @@ document.onmousedown = function md(e)
       }
     }
   });
-</script><!-- ================= 网站最终安全整合模块 ================= -->
+</script><!-- ================= 极高兼容版（防白屏） ================= -->
 
-<!-- 右键菜单 HTML 结构 -->
 <div id="my-custom-menu">
   <div class="menu-item" id="menu-spark-toggle">
     <div class="menu-inner"><span>鼠标星星特效 (开)</span></div>
@@ -737,44 +736,37 @@ document.onmousedown = function md(e)
 
 <script>
 (function() {
-  // 防止重复初始化
   if (window.__SiteCoreInitialized__) return;
   window.__SiteCoreInitialized__ = true;
 
-  // =========================================================================
-  // 【模块 1】全局音乐引擎 (基于 SessionStorage 跨页续播)
-  // =========================================================================
-  const playlist = [
+  // 【模块 1】全局音乐引擎
+  var playlist = [
     { name: "迷你世界MC要结婚了", src: "audio/迷你世界MC要结婚了.mp3" },
   ];
   
-  const audio = new Audio();
-  let currentIndex = parseInt(sessionStorage.getItem('bgm_index')) || 0;
-  let savedTime = parseFloat(sessionStorage.getItem('bgm_time')) || 0;
-  let isPlaying = sessionStorage.getItem('bgm_playing') === 'true';
+  var audio = new Audio();
+  var currentIndex = parseInt(sessionStorage.getItem('bgm_index')) || 0;
+  var savedTime = parseFloat(sessionStorage.getItem('bgm_time')) || 0;
+  var isPlaying = sessionStorage.getItem('bgm_playing') === 'true';
 
   function updateMusicUI(status) {
-    const musicToggle = document.getElementById('menu-music-toggle');
+    var musicToggle = document.getElementById('menu-music-toggle');
     if (!musicToggle) return;
-    const name = playlist[currentIndex] ? playlist[currentIndex].name : "准备就绪";
-    musicToggle.querySelector('.menu-inner span').innerHTML = `音乐播放器：${name}（${status}）`;
+    var name = playlist[currentIndex] ? playlist[currentIndex].name : "准备就绪";
+    musicToggle.querySelector('.menu-inner span').innerHTML = '音乐播放器：' + name + '（' + status + '）';
   }
 
-  // 初始化音频
   if (playlist.length > 0) {
     audio.src = playlist[currentIndex].src;
-    document.getElementById('music-name').innerText = playlist[currentIndex].name;
+    var nameEl = document.getElementById('music-name');
+    if(nameEl) nameEl.innerText = playlist[currentIndex].name;
   }
 
-  // 监听播放进度并实时保存（这是跨页续播的核心）
-  audio.addEventListener('timeupdate', () => {
-    if (!audio.paused) {
-      sessionStorage.setItem('bgm_time', audio.currentTime);
-    }
+  audio.addEventListener('timeupdate', function() {
+    if (!audio.paused) sessionStorage.setItem('bgm_time', audio.currentTime);
   });
 
-  // 切歌自动播放下一首
-  audio.addEventListener('ended', () => {
+  audio.addEventListener('ended', function() {
     currentIndex = (currentIndex + 1) % playlist.length;
     audio.src = playlist[currentIndex].src;
     audio.play();
@@ -782,21 +774,19 @@ document.onmousedown = function md(e)
     sessionStorage.setItem('bgm_time', 0);
   });
 
-  audio.addEventListener('play', () => {
+  audio.addEventListener('play', function() {
     updateMusicUI('暂停');
     sessionStorage.setItem('bgm_playing', 'true');
   });
   
-  audio.addEventListener('pause', () => {
+  audio.addEventListener('pause', function() {
     updateMusicUI('播放');
     sessionStorage.setItem('bgm_playing', 'false');
   });
 
-  // 页面加载时，如果之前是在播放状态，则恢复进度并自动播放
   if (isPlaying) {
     audio.currentTime = savedTime;
-    audio.play().catch(() => {
-      // 如果浏览器限制了自动播放（比如刚进入网站），则等待用户点击页面
+    audio.play().catch(function() {
       updateMusicUI('播放');
       document.addEventListener('click', function autoPlayHandler() {
         audio.play();
@@ -807,31 +797,29 @@ document.onmousedown = function md(e)
     updateMusicUI('播放');
   }
 
-  // =========================================================================
-  // 【模块 2】鼠标星星特效 (完全独立)
-  // =========================================================================
+  // 【模块 2】鼠标星星特效
   window.SparkEffect = {
     enabled: true,
     sparks: [],
     clear: function() {
-      this.sparks.forEach(s => { if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el); });
+      this.sparks.forEach(function(s) { if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el); });
       this.sparks.length = 0; 
     }
   };
 
-  const colours = ["#F4F47B", "#9A0D10", "#B0B000"];
-  const sparks = window.SparkEffect.sparks;
-  let isAnimating = false;
-  let lastSpawn = 0;
+  var colours = ["#F4F47B", "#9A0D10", "#B0B000"];
+  var sparks = window.SparkEffect.sparks;
+  var isAnimating = false;
+  var lastSpawn = 0;
 
   function spawn(x, y, customVx, customVy) {
     if (!window.SparkEffect.enabled || sparks.length > 400) return;
-    const el = document.createElement("span");
+    var el = document.createElement("span");
     el.innerText = "★";
-    const isBurst = (customVx !== undefined);
-    const size = isBurst ? (8 + Math.random() * 8) : (14 + Math.random() * 14); 
+    var isBurst = (customVx !== undefined);
+    var size = isBurst ? (8 + Math.random() * 8) : (14 + Math.random() * 14); 
     
-    el.style.cssText = `position:fixed; left:${x}px; top:${y}px; color:${colours[Math.floor(Math.random()*colours.length)]}; font-size:${size}px; pointer-events:none; z-index:99999; user-select:none; transform:translate(-50%,-50%); will-change:transform;`;
+    el.style.cssText = 'position:fixed; left:'+x+'px; top:'+y+'px; color:'+colours[Math.floor(Math.random()*colours.length)]+'; font-size:'+size+'px; pointer-events:none; z-index:99999; user-select:none; transform:translate(-50%,-50%); will-change:transform;';
     document.body.appendChild(el);
 
     sparks.push({
@@ -850,8 +838,8 @@ document.onmousedown = function md(e)
   }
 
   function updateSparks() {
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      let s = sparks[i];
+    for (var i = sparks.length - 1; i >= 0; i--) {
+      var s = sparks[i];
       if (s.isBurst) {
         s.vx *= 0.97; s.vy *= 0.97; s.vy += 0.06; 
         s.swayAngle += s.swaySpeed;
@@ -869,8 +857,8 @@ document.onmousedown = function md(e)
         continue;
       }
       s.el.style.left = s.x + "px"; s.el.style.top = s.y + "px";
-      let scale = s.isBurst ? Math.min(1, s.life / 0.6) : s.life;
-      s.el.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${s.rot}deg)`;
+      var scale = s.isBurst ? Math.min(1, s.life / 0.6) : s.life;
+      s.el.style.transform = 'translate(-50%, -50%) scale('+scale+') rotate('+s.rot+'deg)';
     }
     if (sparks.length > 0) requestAnimationFrame(updateSparks);
     else isAnimating = false;
@@ -878,32 +866,30 @@ document.onmousedown = function md(e)
 
   document.addEventListener("mousemove", function(e) {
     if (!window.SparkEffect.enabled) return;
-    let now = Date.now(); if (now - lastSpawn < 30) return; 
+    var now = Date.now(); if (now - lastSpawn < 30) return; 
     lastSpawn = now; spawn(e.clientX, e.clientY);
   });
 
   document.addEventListener("click", function(e) {
     if (e.target.closest('#my-custom-menu')) return; 
     if (!window.SparkEffect.enabled) return;
-    for (let i = 0; i < 15; i++) {
-      let angle = Math.random() * Math.PI - Math.PI; 
-      let speed = Math.random() * 3 + 1; 
+    for (var i = 0; i < 15; i++) {
+      var angle = Math.random() * Math.PI - Math.PI; 
+      var speed = Math.random() * 3 + 1; 
       spawn(e.clientX, e.clientY, Math.cos(angle)*speed, Math.sin(angle)*speed - 1.5);
     }
   });
 
-  // =========================================================================
-  // 【模块 3】右键菜单控制逻辑
-  // =========================================================================
-  const sparkT = document.getElementById('menu-spark-toggle');
-  const musicT = document.getElementById('menu-music-toggle');
+  // 【模块 3】右键菜单
+  var sparkT = document.getElementById('menu-spark-toggle');
+  var musicT = document.getElementById('menu-music-toggle');
   
   if (sparkT) {
     sparkT.onclick = function(e) {
       e.stopPropagation(); 
-      let isNowActive = !window.SparkEffect.enabled;
+      var isNowActive = !window.SparkEffect.enabled;
       window.SparkEffect.enabled = isNowActive;
-      sparkT.querySelector('span').innerText = `鼠标星星特效 (${isNowActive ? '开' : '关'})`;
+      sparkT.querySelector('span').innerText = '鼠标星星特效 (' + (isNowActive ? '开' : '关') + ')';
       if (!isNowActive) window.SparkEffect.clear();
     };
   }
@@ -912,7 +898,7 @@ document.onmousedown = function md(e)
     musicT.onclick = function(e) {
       e.stopPropagation();
       if (audio.paused) {
-        audio.play().catch(err => alert("音乐播放失败！请检查音频路径或浏览器自动播放限制。"));
+        audio.play().catch(function(err) { alert("音乐播放失败！请检查音频路径。"); });
       } else {
         audio.pause();
       }
@@ -921,22 +907,21 @@ document.onmousedown = function md(e)
 
   document.addEventListener('contextmenu', function(e) {
     e.preventDefault(); 
-    const m = document.getElementById('my-custom-menu');
+    var m = document.getElementById('my-custom-menu');
     if (!m || m.contains(e.target)) return;
     
-    let x = e.clientX, y = e.clientY;
-    let menuWidth = 380, menuHeight = 100; 
+    var x = e.clientX, y = e.clientY;
+    var menuWidth = 380, menuHeight = 100; 
     if (x + menuWidth > window.innerWidth) x -= menuWidth;
     if (y + menuHeight > window.innerHeight) y -= menuHeight;
     m.style.left = x + 'px'; m.style.top = y + 'px'; m.style.display = 'block';
   });
 
   document.addEventListener('mousedown', function(e) {
-    const m = document.getElementById('my-custom-menu');
+    var m = document.getElementById('my-custom-menu');
     if (m && !m.contains(e.target)) m.style.display = 'none';
   });
 
 })();
-</script>
-<!-- ================= 安全版模块结束 ================= --></body>
+</script></body>
 </html>
