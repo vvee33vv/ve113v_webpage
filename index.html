@@ -1067,11 +1067,11 @@ document.onmousedown = function md(e)
       }
     }
   });
-</script><!-- ================= 极高兼容版（防白屏） ================= -->
+</script><!-- ================= 极高兼容版（防白屏 + 紧凑版） ================= -->
 
 <div id="my-custom-menu">
   <div class="menu-item" id="menu-spark-toggle">
-    <div class="menu-inner"><span>鼠标星星特效 (开)</span></div>
+    <div class="menu-inner"><span id="spark-status-text">鼠标星星特效 (开)</span></div>
   </div>
   <div class="menu-item" id="menu-music-toggle">
     <div class="menu-inner"><span>音乐播放器：<span id="music-name">准备就绪</span>（播放）</span></div>
@@ -1083,67 +1083,15 @@ document.onmousedown = function md(e)
   if (window.__SiteCoreInitialized__) return;
   window.__SiteCoreInitialized__ = true;
 
-  // 【模块 1】全局音乐引擎
-  var playlist = [
-    { name: "迷你世界MC要结婚了", src: "audio/迷你世界MC要结婚了.mp3" },
-  ];
-  
-  var audio = new Audio();
-  var currentIndex = parseInt(sessionStorage.getItem('bgm_index')) || 0;
-  var savedTime = parseFloat(sessionStorage.getItem('bgm_time')) || 0;
-  var isPlaying = sessionStorage.getItem('bgm_playing') === 'true';
+  // =========================================================================
+  // 【模块 1】鼠标星星特效（加入 localStorage 记忆功能）
+  // =========================================================================
+  // 读取上一次的星星开关状态，如果没有记录过，默认开启 (true)
+  var savedSparkState = localStorage.getItem('vve_spark_enabled');
+  var initialSparkState = savedSparkState === null ? true : (savedSparkState === 'true');
 
-  function updateMusicUI(status) {
-    var musicToggle = document.getElementById('menu-music-toggle');
-    if (!musicToggle) return;
-    var name = playlist[currentIndex] ? playlist[currentIndex].name : "准备就绪";
-    musicToggle.querySelector('.menu-inner span').innerHTML = '音乐播放器：' + name + '（' + status + '）';
-  }
-
-  if (playlist.length > 0) {
-    audio.src = playlist[currentIndex].src;
-    var nameEl = document.getElementById('music-name');
-    if(nameEl) nameEl.innerText = playlist[currentIndex].name;
-  }
-
-  audio.addEventListener('timeupdate', function() {
-    if (!audio.paused) sessionStorage.setItem('bgm_time', audio.currentTime);
-  });
-
-  audio.addEventListener('ended', function() {
-    currentIndex = (currentIndex + 1) % playlist.length;
-    audio.src = playlist[currentIndex].src;
-    audio.play();
-    sessionStorage.setItem('bgm_index', currentIndex);
-    sessionStorage.setItem('bgm_time', 0);
-  });
-
-  audio.addEventListener('play', function() {
-    updateMusicUI('暂停');
-    sessionStorage.setItem('bgm_playing', 'true');
-  });
-  
-  audio.addEventListener('pause', function() {
-    updateMusicUI('播放');
-    sessionStorage.setItem('bgm_playing', 'false');
-  });
-
-  if (isPlaying) {
-    audio.currentTime = savedTime;
-    audio.play().catch(function() {
-      updateMusicUI('播放');
-      document.addEventListener('click', function autoPlayHandler() {
-        audio.play();
-        document.removeEventListener('click', autoPlayHandler);
-      }, { once: true });
-    });
-  } else {
-    updateMusicUI('播放');
-  }
-
-  // 【模块 2】鼠标星星特效
   window.SparkEffect = {
-    enabled: true,
+    enabled: initialSparkState,
     sparks: [],
     clear: function() {
       this.sparks.forEach(function(s) { if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el); });
@@ -1224,16 +1172,88 @@ document.onmousedown = function md(e)
     }
   });
 
-  // 【模块 3】右键菜单
+  // =========================================================================
+  // 【模块 2】全局音乐引擎
+  // =========================================================================
+  var playlist = [
+    { name: "迷你世界MC要结婚了", src: "audio/迷你世界MC要结婚了.mp3" },
+  ];
+  
+  var audio = new Audio();
+  var currentIndex = parseInt(sessionStorage.getItem('bgm_index')) || 0;
+  var savedTime = parseFloat(sessionStorage.getItem('bgm_time')) || 0;
+  var isPlaying = sessionStorage.getItem('bgm_playing') === 'true';
+
+  function updateMusicUI(status) {
+    var musicToggle = document.getElementById('menu-music-toggle');
+    if (!musicToggle) return;
+    var name = playlist[currentIndex] ? playlist[currentIndex].name : "准备就绪";
+    musicToggle.querySelector('.menu-inner span').innerHTML = '音乐播放器：' + name + '（' + status + '）';
+  }
+
+  if (playlist.length > 0) {
+    audio.src = playlist[currentIndex].src;
+    var nameEl = document.getElementById('music-name');
+    if(nameEl) nameEl.innerText = playlist[currentIndex].name;
+  }
+
+  audio.addEventListener('timeupdate', function() {
+    if (!audio.paused) sessionStorage.setItem('bgm_time', audio.currentTime);
+  });
+
+  audio.addEventListener('ended', function() {
+    currentIndex = (currentIndex + 1) % playlist.length;
+    audio.src = playlist[currentIndex].src;
+    audio.play();
+    sessionStorage.setItem('bgm_index', currentIndex);
+    sessionStorage.setItem('bgm_time', 0);
+  });
+
+  audio.addEventListener('play', function() {
+    updateMusicUI('暂停');
+    sessionStorage.setItem('bgm_playing', 'true');
+  });
+  
+  audio.addEventListener('pause', function() {
+    updateMusicUI('播放');
+    sessionStorage.setItem('bgm_playing', 'false');
+  });
+
+  if (isPlaying) {
+    audio.currentTime = savedTime;
+    audio.play().catch(function() {
+      updateMusicUI('播放');
+      document.addEventListener('click', function autoPlayHandler() {
+        audio.play();
+        document.removeEventListener('click', autoPlayHandler);
+      }, { once: true });
+    });
+  } else {
+    updateMusicUI('播放');
+  }
+
+  // =========================================================================
+  // 【模块 3】右键菜单控制逻辑
+  // =========================================================================
   var sparkT = document.getElementById('menu-spark-toggle');
   var musicT = document.getElementById('menu-music-toggle');
+  var sparkText = document.getElementById('spark-status-text');
+
+  // 初始化时，根据读取到的状态，更新菜单文字
+  if (sparkText) {
+    sparkText.innerText = '鼠标星星特效 (' + (window.SparkEffect.enabled ? '开' : '关') + ')';
+  }
   
   if (sparkT) {
     sparkT.onclick = function(e) {
       e.stopPropagation(); 
       var isNowActive = !window.SparkEffect.enabled;
       window.SparkEffect.enabled = isNowActive;
-      sparkT.querySelector('span').innerText = '鼠标星星特效 (' + (isNowActive ? '开' : '关') + ')';
+      
+      // 【核心】将当前状态保存到浏览器本地
+      localStorage.setItem('vve_spark_enabled', isNowActive);
+      
+      sparkText.innerText = '鼠标星星特效 (' + (isNowActive ? '开' : '关') + ')';
       if (!isNowActive) window.SparkEffect.clear();
     };
   }
@@ -1255,7 +1275,7 @@ document.onmousedown = function md(e)
     if (!m || m.contains(e.target)) return;
     
     var x = e.clientX, y = e.clientY;
-    var menuWidth = 380, menuHeight = 100; 
+    var menuWidth = 380, menuHeight = 80; 
     if (x + menuWidth > window.innerWidth) x -= menuWidth;
     if (y + menuHeight > window.innerHeight) y -= menuHeight;
     m.style.left = x + 'px'; m.style.top = y + 'px'; m.style.display = 'block';
