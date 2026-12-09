@@ -1216,14 +1216,14 @@ input, textarea {
   }
   
   .menu-item {
-    padding: 4px; /* 外层留红边 */
+    padding: 4px; 
     cursor: pointer;
     box-sizing: border-box;
   }
   
   .menu-inner {
     padding: 8px 12px;
-    border: 4px solid transparent; /* 预留边框空间，无过渡动画 */
+    border: 4px solid transparent; 
   }
   
   /* 悬停状态：瞬间硬切变黄绿底+红框 */
@@ -1233,31 +1233,24 @@ input, textarea {
     border: 4px solid #8B1B0D; 
   }
 
-  /* ========== 3. Pjax 顶部进度条 ========== */
-  #pjax-progress {
-    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-    background-color: #B0B000; z-index: 9999999;
-    transition: width 0.3s ease, opacity 0.3s ease; opacity: 0;
-  }
-
-  /* ========== 4. 例会2/3 悬浮切换模块 ========== */
+  /* ========== 3. 例会2/3 悬浮切换模块 ========== */
   .example-hover-module {
     position: relative;
     display: inline-block;
     user-select: none; 
     -webkit-user-drag: none; 
-    cursor: default; /* 默认指针，不可点击 */
+    cursor: default; 
     vertical-align: middle;
   }
   .example-hover-module img {
     display: block;
     max-width: 100%;
     height: auto;
-    pointer-events: none; /* 穿透鼠标事件 */
+    pointer-events: none; 
   }
   .example-hover-module .img-default { position: relative; z-index: 1; }
   .example-hover-module .img-hover {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2;
-    opacity: 0; /* 硬切，无过渡 */
+    opacity: 0; 
   }
   .example-hover-module:hover .img-hover { opacity: 1; }
