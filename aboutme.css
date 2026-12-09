@@ -1166,32 +1166,49 @@ input, textarea {
     background: #8B1B0D;
     color: #F4F47B;
   }
+  @font-face {
+    font-family: 'Uranus Pixel 11Px';
+    src: url('fonts/UranusPixel11Px.ttf') format('truetype'); 
+  }
+
   #my-custom-menu {
-    display: none; position: fixed; z-index: 999999;
-    background-color: #2b2b2b; color: #fff;
-    border: 1px solid #555; border-radius: 6px;
-    padding: 6px; font-family: sans-serif; font-size: 14px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5); user-select: none;
-    min-width: 180px;
+    display: none; 
+    position: fixed; 
+    z-index: 999999;
+    background-color: #8B1B0D; /* 外层红底 */
+    font-family: 'Uranus Pixel 11Px', 'Courier New', monospace;
+    font-size: 14px; 
+    color: #F4F47B; 
+    -webkit-font-smoothing: none; 
+    user-select: none;
+    width: 380px; 
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
   }
   
   .menu-item {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 12px; border-radius: 4px; cursor: pointer;
-    transition: background 0.2s;
-  }
-  .menu-item:hover { background-color: #444; }
-  .menu-item:active { background-color: #333; }
-  
-  .fake-switch {
-    width: 34px; height: 20px; background-color: #555;
-    border-radius: 20px; position: relative; transition: .3s;
-  }
-  .fake-switch::before {
-    content: ""; position: absolute; height: 14px; width: 14px;
-    left: 3px; bottom: 3px; background-color: white; 
-    transition: .3s; border-radius: 50%;
+    padding: 4px; /* 外层留红边 */
+    cursor: pointer;
+    box-sizing: border-box;
   }
   
-  .menu-item.active .fake-switch { background-color: #4CAF50; }
-  .menu-item.active .fake-switch::before { transform: translateX(14px); }
+  .menu-inner {
+    padding: 8px 12px;
+    border: 4px solid transparent; /* 预留边框空间 */
+    /* 已移除 transition，现在是瞬间硬切 */
+  }
+  
+  /* 悬停状态：内层黄绿底，内层红框，外层依然是红底 */
+  .menu-item:hover .menu-inner {
+    background-color: #B0B000; 
+    color: #8B1B0D; 
+    border: 4px solid #8B1B0D; 
+  }
+
+  #pjax-progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background-color: #B0B000; z-index: 9999999;
+    transition: width 0.3s ease, opacity 0.3s ease; opacity: 0;
+  }
