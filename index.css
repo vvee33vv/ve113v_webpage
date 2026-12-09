@@ -1380,41 +1380,23 @@ input, textarea {
   }
 
   #my-custom-menu {
-    display: none; 
-    position: fixed; 
-    z-index: 999999;
-    background-color: #8B1B0D; 
-    font-family: 'Uranus Pixel 11Px', 'Courier New', monospace;
-    font-size: 14px; 
-    color: #F4F47B; 
-    -webkit-font-smoothing: none; 
-    user-select: none;
-    width: 380px; 
-    padding: 0; 
-    border: none; 
-    box-shadow: none; 
-    border-radius: 0;
+    display: none; position: fixed; z-index: 999999;
+    background-color: #8B1B0D; font-family: 'Uranus Pixel 11Px', 'Courier New', monospace;
+    font-size: 14px; color: #F4F47B; -webkit-font-smoothing: none; 
+    user-select: none; width: 380px; padding: 0; 
+    border: none; box-shadow: none; border-radius: 0;
   }
   
-  /* 【修改】压缩外层间距 */
-  .menu-item { 
-    padding: 2px; 
-    cursor: pointer; 
-    box-sizing: border-box; 
-  }
+  .menu-item { padding: 2px; cursor: default; box-sizing: border-box; }
+  .menu-inner { padding: 4px 8px; border: 3px solid transparent; display: flex; justify-content: space-between; align-items: center; }
   
-  /* 【修改】压缩内层高度和边框 */
-  .menu-inner { 
-    padding: 4px 8px; 
-    border: 3px solid transparent; 
-  }
-  
-  /* 悬停状态 */
-  .menu-item:hover .menu-inner { 
-    background-color: #B0B000; 
-    color: #8B1B0D; 
-    border: 3px solid #8B1B0D; 
-  }
+  #menu-spark-toggle { cursor: pointer; }
+  #menu-spark-toggle:hover .menu-inner { background-color: #B0B000; color: #8B1B0D; border: 3px solid #8B1B0D; }
+
+  .music-name-display { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 10px; }
+  .music-controls { display: flex; gap: 8px; }
+  .ctrl-btn { cursor: pointer; padding: 0 4px; }
+  .ctrl-btn:hover { background-color: #B0B000; color: #8B1B0D; box-shadow: 0 0 0 3px #B0B000; }
 
   .example-hover-module { position: relative; display: inline-block; user-select: none; cursor: default; }
   .example-hover-module img { display: block; max-width: 100%; height: auto; pointer-events: none; }
