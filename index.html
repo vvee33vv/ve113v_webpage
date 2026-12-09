@@ -15,12 +15,14 @@
 <!-- ================= 1. 鼠标星星特效模块 ================= -->
 <script>
 (function() {
-  // 暴露给全局的控制器
+  // 【核心修复】全局单例锁：防止 Pjax 切页时重复绑定事件导致特效堆叠
+  if (window.__SparkInitialized__) return;
+  window.__SparkInitialized__ = true;
+
   window.SparkEffect = {
     enabled: true, 
     sparks: [],
     clear: function() {
-      // 提供一个强制清理屏幕所有星星的方法
       this.sparks.forEach(function(s) {
         if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el);
       });
@@ -34,7 +36,9 @@
   var lastSpawn = 0;
 
   function spawn(x, y, customVx, customVy) {
-    if (!window.SparkEffect.enabled) return; // 核心判断：关闭时绝不生成
+    if (!window.SparkEffect.enabled) return;
+    // 【核心修复】限制屏幕上最大星星数量（比如最多 400 颗），防止连续狂点导致浏览器卡顿
+    if (sparks.length > 400) return; 
 
     var el = document.createElement("span");
     el.innerText = "★";
@@ -123,9 +127,12 @@
     spawn(e.clientX, e.clientY);
   });
 
-  // 【关键】如果点击的是我们的右键菜单，绝对不要爆星星
   document.addEventListener("click", function(e) {
-    if (e.target.closest('#my-custom-menu')) return; 
+    // 【核心修复】如果点击的元素在我们的右键菜单内部，或者右键菜单弹窗本身，坚决不触发星星
+    var menu = document.getElementById('my-custom-menu');
+    if (menu && menu.contains(e.target)) return; 
+    if (e.target.closest('#my-custom-menu')) return;
+    
     spawnBurst(e.clientX, e.clientY);
   });
 
@@ -927,7 +934,7 @@
   })();
 </script></div>
 <!-- 面板 -->
-<div id="Html12" style="position:absolute;left:1966px;top:864px;width:100px;height:100px;z-index:46">
+<div id="Html12" style="position:absolute;left:1966px;top:861px;width:100px;height:100px;z-index:46">
 <!-- ================= 全局无缝播放 & 右键菜单模块 ================= -->
 
 <div id="pjax-progress"></div>
