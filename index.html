@@ -4,23 +4,133 @@
 <meta charset="UTF-8">
 <title>VE113V Webpage</title>
 <style>
-  /* 去掉所有白边，让 iframe 完全铺满屏幕 */
-  body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1e1e1e; }
-  #main-frame { width: 100%; height: 100%; border: none; display: block; }
+  /* 引入你的像素字体 */
+  @font-face {
+    font-family: 'Uranus Pixel 11Px';
+    src: url('fonts/UranusPixel11Px.ttf') format('truetype'); 
+  }
+
+  /* 基础重置，防止出现白边 */
+  body, html { 
+    margin: 0; padding: 0; width: 100%; height: 100%; 
+    overflow: hidden; 
+    background: #8B1B0D; /* 深红色背景 */
+  }
+
+  /* 预加载屏幕样式 */
+  #preloader {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #8B1B0D; 
+    color: #F4F47B; /* 黄字 */
+    display: flex;
+    flex-direction: column; /* 垂直排列 */
+    justify-content: center;
+    align-items: center;
+    gap: 20px; /* 文字和进度条的间距 */
+    font-family: 'Uranus Pixel 11Px', 'Courier New', monospace;
+    font-size: 24px;
+    letter-spacing: 2px;
+    -webkit-font-smoothing: none;
+    z-index: 999999; 
+  }
+
+  /* 进度条外壳（像素风） */
+  .progress-container {
+    width: 300px;
+    height: 20px;
+    border: 4px solid #F4F47B; /* 亮黄边框 */
+    padding: 2px;
+    background: transparent;
+    box-sizing: border-box;
+  }
+
+  /* 进度条填充核心 */
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    background-color: #F4F47B; /* 填充也是亮黄 */
+    transition: width 0.1s linear;
+  }
+
+  /* 网站 iframe 样式 */
+  #main-frame { 
+    width: 100%; height: 100%; border: none; display: block; 
+    opacity: 0; /* 初始透明，加载完后显示 */
+    transition: opacity 0.4s ease;
+  }
+  #main-frame.loaded {
+    opacity: 1;
+  }
+
+  /* 隐藏的全局音乐播放器 */
+  #global-audio { display: none; }
 </style>
 </head>
 <body>
 
-  <!-- 隐藏的全局音乐播放器，永远不会刷新 -->
+  <!-- 加载等待屏幕 -->
+  <div id="preloader">
+    <div id="preloader-text">loading...</div>
+    <div class="progress-container">
+      <div class="progress-fill" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- 隐藏的全局音乐播放器 -->
   <audio id="global-audio"></audio>
 
-  <!-- 你的网站内容，默认加载 homepage.html -->
+  <!-- 网站内容 -->
   <iframe id="main-frame" src="homepage.html"></iframe>
 
   <script>
+    // ==========================================
+    // 1. 带进度条的预加载逻辑
+    // ==========================================
+    const frame = document.getElementById('main-frame');
+    const preloader = document.getElementById('preloader');
+    const progressBar = document.getElementById('progress-bar');
+    const preloaderText = document.getElementById('preloader-text');
+
+    let currentProgress = 0;
+    let progressInterval = null;
+    let isLoaded = false;
+
+    // 模拟进度条：一点点往前挪，最多到 90%
+    progressInterval = setInterval(() => {
+      if (currentProgress < 90 && !isLoaded) {
+        // 每次随机增加 1~5%，显得更真实
+        currentProgress += Math.random() * 4 + 1;
+        if (currentProgress > 90) currentProgress = 90;
+        progressBar.style.width = currentProgress + '%';
+      }
+    }, 100);
+
+    // 当 iframe 真的加载完毕时触发
+    frame.addEventListener('load', () => {
+      isLoaded = true;
+      clearInterval(progressInterval); // 停止模拟
+      
+      // 瞬间把进度条填满
+      progressBar.style.width = '100%';
+      
+      // 延迟一点点，让进度条填满的动画结束
+      setTimeout(() => {
+        // 显示 all done！
+        preloaderText.innerText = "all done！";
+        
+        // 停留 800 毫秒，让访客看清 all done！和满格的进度条
+        setTimeout(() => {
+          frame.classList.add('loaded'); // 让网页淡入
+          preloader.style.display = 'none'; // 隐藏加载屏幕
+        }, 800);
+      }, 100);
+    });
+
+    // ==========================================
+    // 2. 全局音乐播放器逻辑
+    // ==========================================
     const audio = document.getElementById('global-audio');
-    
-    // 你的歌曲列表
     const playlist = [
       { name: "Ala-Joep Beving", src: "audio/Ala-Joep Beving.mp3" },
       { name: "Care-TEMPOREX", src: "audio/Care-TEMPOREX.mp3" },
@@ -36,7 +146,6 @@
 
     if (playlist.length > 0) audio.src = playlist[currentIndex].src;
 
-    // 定时保存进度
     setInterval(() => {
       if (!audio.paused) {
         sessionStorage.setItem('bgm_time', audio.currentTime);
@@ -47,7 +156,6 @@
     audio.addEventListener('play', () => { sessionStorage.setItem('bgm_playing', 'true'); notifyChild(); });
     audio.addEventListener('pause', () => { sessionStorage.setItem('bgm_playing', 'false'); notifyChild(); });
 
-    // 自动切下一首
     audio.addEventListener('ended', () => {
       currentIndex = (currentIndex + 1) % playlist.length;
       audio.src = playlist[currentIndex].src;
@@ -55,7 +163,6 @@
       notifyChild();
     });
 
-    // 恢复上次状态
     if (sessionStorage.getItem('bgm_playing') === 'true') {
       audio.addEventListener('loadedmetadata', function onMeta() {
         audio.currentTime = savedTime;
@@ -64,7 +171,6 @@
       });
     }
 
-    // 提供给 iframe 子页面调用的 API
     window.GlobalPlayer = {
       toggle: () => { audio.paused ? audio.play().catch(e=>alert("播放失败")) : audio.pause(); },
       next: () => {
@@ -81,7 +187,6 @@
     };
 
     function notifyChild() {
-      const frame = document.getElementById('main-frame');
       if (frame && frame.contentWindow && frame.contentWindow.updateMusicPanelUI) {
         frame.contentWindow.updateMusicPanelUI();
       }
