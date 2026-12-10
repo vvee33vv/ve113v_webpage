@@ -27,7 +27,7 @@
     flex-direction: column; 
     justify-content: center;
     align-items: center;
-    gap: 15px; /* 调小了间距，给 skip 留空间 */
+    gap: 20px; /* 恢复原来的间距 */
     font-family: 'Uranus Pixel 11Px', 'Courier New', monospace;
     font-size: 24px;
     letter-spacing: 2px;
@@ -56,7 +56,8 @@
   /* Skip 按钮样式 */
   #skip-btn {
     display: none; /* 默认隐藏 */
-    margin-top: 20px;
+    position: absolute; /* 【核心修改】绝对定位，脱离文档流，不影响其他元素 */
+    top: calc(50% + 40px); /* 定位在进度条下方固定的位置 */
     font-size: 16px;
     cursor: pointer;
     opacity: 0.7;
@@ -115,7 +116,7 @@
     let isLoaded = false;
     let isSkipped = false;
 
-    // 模拟进度条：一点点往前挪，最多到 90%
+    // 模拟进度条
     progressInterval = setInterval(() => {
       if (currentProgress < 90 && !isLoaded && !isSkipped) {
         currentProgress += Math.random() * 3 + 1;
@@ -124,7 +125,7 @@
       }
     }, 100);
 
-    // 2 秒后显示 Skip 按钮（如果还没加载完的话）
+    // 2 秒后显示 Skip 按钮
     const skipTimeout = setTimeout(() => {
       if (!isLoaded && !isSkipped) {
         skipBtn.style.display = 'block';
@@ -134,7 +135,6 @@
     // 统一的进入网站函数
     function enterSite() {
       if (isSkipped && !isLoaded) {
-         // 如果是强制跳过，直接瞬间填满
          progressBar.style.width = '100%';
       }
       
@@ -146,20 +146,20 @@
       skipBtn.style.display = 'none';
       
       setTimeout(() => {
-        frame.classList.add('loaded'); // 让网页淡入
-        preloader.style.display = 'none'; // 隐藏加载屏幕
-      }, 600); // 停留 0.6 秒让访客看清 all done！
+        frame.classList.add('loaded'); 
+        preloader.style.display = 'none'; 
+      }, 600);
     }
 
-    // 当 iframe 真的加载完毕时触发
+    // 当 iframe 真的加载完毕时
     frame.addEventListener('load', () => {
-      if (isSkipped) return; // 如果已经跳过了就不管了
+      if (isSkipped) return; 
       isLoaded = true;
       clearInterval(progressInterval);
       enterSite();
     });
 
-    // 点击 Skip 跳过加载
+    // 点击 Skip
     skipBtn.addEventListener('click', () => {
       if (isLoaded) return; 
       isSkipped = true;
