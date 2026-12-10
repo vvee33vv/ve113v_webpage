@@ -285,125 +285,142 @@
 </script>
 <!-- 鼠标 -->
 <div id="Html3" style="position:absolute;left:1979px;top:611px;width:75px;height:61px;z-index:34">
-<!-- 自定义图片鼠标指针 -->
+<!-- 自定义图片鼠标指针（绝对防消失版） -->
 <script>
 (function() {
-  // 防止重复插入
   if (document.getElementById('custom-image-cursor')) return;
 
   // ==========================================
-  // ⚙️ 配置区：只需修改这里即可
+  // ⚙️ 配置区
   // ==========================================
-  var imageUrl = 'images/cursor.png';      // 默认鼠标图片
-  var clickImageUrl = 'images/click.png';  // 悬停在可点击位置时显示的图片
-  var size = 32;                           // 图片显示大小 (px)
+  var imageUrl = 'images/cursor.png';      
+  var clickImageUrl = 'images/click.png';  
+  var size = 20; // 缩小一倍
 
-  var offsetX = '-50%';
-  var offsetY = '-50%';
+  var offsetX = '0%';
+  var offsetY = '0%';
   var followSpeed = 0.6;
 
-  // 哪些元素算“可点击”，悬停时替换成 click.png
   var clickableSelector = [
-    'a',
-    'button',
-    'input[type="submit"]',
-    'input[type="button"]',
-    'input[type="reset"]',
-    'select',
-    'summary',
-    'label',
-    '[role="button"]',
-    '.ui-button',
-    '.clickable'
+    'a', 'button', 'input[type="submit"]', 'input[type="button"]', 
+    'input[type="reset"]', 'select', 'summary', 'label', 
+    '[role="button"]', '.ui-button', '.clickable'
   ].join(',');
-  // ==========================================
 
-  // 预加载 click 图，避免第一次悬停时闪一下
-  var preload = new Image();
-  preload.src = clickImageUrl;
+  // 1. 预加载图片，确保图片存在
+  var preloadCursor = new Image();
+  var preloadClick = new Image();
+  preloadCursor.src = imageUrl;
+  preloadClick.src = clickImageUrl;
 
-  // 1. 隐藏系统默认鼠标 + 注入样式
-  var style= document.createElement('style');
-  style.innerHTML = `
-    * { cursor: none !important; }
-    #custom-image-cursor {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: ${size}px;
-      height: ${size}px;
-      pointer-events: none;
-      z-index: 2147483647;
-      background-image: url('${imageUrl}');
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center;
-      transform: translate(${offsetX}, ${offsetY});
-      transform-origin: center center;
-      will-change: transform, left, top;
+  // 【核心修复】只有 cursor.png 成功加载了，才去隐藏系统鼠标并创建自定义鼠标
+  preloadCursor.onload = function() {
+    initCustomCursor();
+  };
+  
+  preloadCursor.onerror = function() {
+    console.error("鼠标指针图片加载失败，请检查路径:", imageUrl);
+    // 加载失败就保留系统鼠标，防止彻底消失
+  };
+
+  function initCustomCursor() {
+    // 1. 注入样式
+    var style= document.createElement('style');
+    style.innerHTML = `
+      * { cursor: none !important; }
+      #custom-image-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: ${size}px;
+        height: ${size}px;
+        pointer-events: none;
+        z-index: 2147483647;
+        background-image: url('${imageUrl}');
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        transform: translate(${offsetX}, ${offsetY});
+        transform-origin: center center;
+        will-change: transform, left, top;
+        /* 【修复】去掉 opacity: 0，保证一出生就可见 */
+      }
+      #custom-image-cursor.hovering {
+        background-image: url('${clickImageUrl}');
+      }
+    `;
+    document.head.appendChild(style);
+
+    // 2. 创建元素
+    var cursor = document.createElement('div');
+    cursor.id = 'custom-image-cursor';
+    document.body.appendChild(cursor);
+
+    // 3. 尝试读取缓存位置
+    var savedX = null;
+    var savedY = null;
+    try {
+      savedX = sessionStorage.getItem('vve_cursor_x');
+      savedY = sessionStorage.getItem('vve_cursor_y');
+    } catch(e) {
+      // 忽略缓存报错（比如本地 file:// 测试）
     }
-    /* 悬停在可点击元素上：完全替换成 click.png，cursor.png 被隐藏 */
-    #custom-image-cursor.hovering {
-      background-image: url('${clickImageUrl}');
-    }
-  `;
-  document.head.appendChild(style);
 
-  // 2. 创建自定义鼠标元素
-  var cursor = document.createElement('div');
-  cursor.id = 'custom-image-cursor';
-  document.body.appendChild(cursor);
+    var mouseX = savedX ? parseFloat(savedX) : window.innerWidth / 2;
+    var mouseY = savedY ? parseFloat(savedY) : window.innerHeight / 2;
+    var cursorX = mouseX;
+    var cursorY = mouseY;
 
-  // 3. 鼠标位置追踪
-  var mouseX = window.innerWidth / 2;
-  var mouseY = window.innerHeight / 2;
-  var cursorX = mouseX;
-  var cursorY = mouseY;
-
-  document.addEventListener('mousemove', function(e) {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-  });
-
-  // 4. 平滑跟随动画
-  function render() {
-    cursorX += (mouseX - cursorX) * followSpeed;
-    cursorY += (mouseY - cursorY) * followSpeed;
-
+    // 立刻定位，防止从左上角飞过来
     cursor.style.left = cursorX + 'px';
     cursor.style.top = cursorY + 'px';
 
-    requestAnimationFrame(render);
-  }
-  render();
+    // 4. 移动追踪
+    document.addEventListener('mousemove', function(e) {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      
+      try {
+        sessionStorage.setItem('vve_cursor_x', mouseX);
+        sessionStorage.setItem('vve_cursor_y', mouseY);
+      } catch(e) {}
 
-  // 5. 判断是否可点击
-  function isClickable(el) {
-    return !!(el && el.nodeType === 1 && el.closest && el.closest(clickableSelector));
-  }
+      // 悬停检测（原本写在 mousemove 里的那个）
+      if (isClickable(e.target)) {
+        cursor.classList.add('hovering');
+      } else {
+        cursor.classList.remove('hovering');
+      }
+    }, { passive: true });
 
-  // 6. 悬停在可点击元素上 → 切换成 click.png
-  document.addEventListener('mouseover', function(e) {
-    if (isClickable(e.target)) {
-      cursor.classList.add('hovering');
+    // 5. 平滑跟随动画
+    function render() {
+      cursorX += (mouseX - cursorX) * followSpeed;
+      cursorY += (mouseY - cursorY) * followSpeed;
+      cursor.style.left = cursorX + 'px';
+      cursor.style.top = cursorY + 'px';
+      requestAnimationFrame(render);
     }
-  });
+    render();
 
-  document.addEventListener('mouseout', function(e) {
-    if (!isClickable(e.target)) return;
-    // 仍在同一个可点击元素（或另一个可点击元素）内部移动时，不取消
-    if (isClickable(e.relatedTarget)) return;
-    cursor.classList.remove('hovering');
-  });
+    // 6. 判断点击
+    function isClickable(el) {
+      return !!(el && el.nodeType === 1 && el.closest && el.closest(clickableSelector));
+    }
 
-  // 7. 页面加载时如果鼠标已经停在可点击元素上，也立即生效
-  document.addEventListener('mousemove', function(e) {
-    if (isClickable(e.target)) {
-      cursor.classList.add('hovering');
-    } else {
+    // 7. 悬停切换
+    document.addEventListener('mouseover', function(e) {
+      if (isClickable(e.target)) {
+        cursor.classList.add('hovering');
+      }
+    });
+
+    document.addEventListener('mouseout', function(e) {
+      if (!isClickable(e.target)) return;
+      if (isClickable(e.relatedTarget)) return;
       cursor.classList.remove('hovering');
-    }
-  }, { passive: true });
+    });
+  }
 
 })();
 </script></div>
