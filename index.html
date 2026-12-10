@@ -52,7 +52,6 @@
   .progress-container {
     width: 300px; height: 20px;
     border: 4px solid #F4F47B; padding: 2px; 
-    /* 空进度条背景色与阴影一致 */
     background: var(--shadow-color); 
     box-sizing: border-box;
     box-shadow: 2px 2px 0 var(--shadow-color);
@@ -110,15 +109,29 @@
     transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex; justify-content: center; align-items: center;
   }
+
+  /* 【核心修复】左侧波浪：直接使用条纹背景，并通过遮罩切出波浪形状 */
   #curtain::before {
     content: ''; position: absolute; left: -40px; top: 0; width: 40px; height: 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60' viewBox='0 0 40 60'%3E%3Cpath d='M40,0 C0,15 0,45 40,60 Z' fill='%238B1B0D' /%3E%3C/svg%3E");
-    background-repeat: repeat-y; background-size: 40px 60px;
+    background: var(--stripe-bg);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60' viewBox='0 0 40 60'%3E%3Cpath d='M40,0 C0,15 0,45 40,60 Z' fill='white' /%3E%3C/svg%3E");
+    -webkit-mask-size: 40px 60px;
+    -webkit-mask-repeat: repeat-y;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60' viewBox='0 0 40 60'%3E%3Cpath d='M40,0 C0,15 0,45 40,60 Z' fill='white' /%3E%3C/svg%3E");
+    mask-size: 40px 60px;
+    mask-repeat: repeat-y;
   }
+
+  /* 【核心修复】右侧波浪：同理，完美继承条纹 */
   #curtain::after {
     content: ''; position: absolute; right: -40px; top: 0; width: 40px; height: 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60' viewBox='0 0 40 60'%3E%3Cpath d='M0,0 C40,15 40,45 0,60 Z' fill='%238B1B0D' /%3E%3C/svg%3E");
-    background-repeat: repeat-y; background-size: 40px 60px;
+    background: var(--stripe-bg);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60' viewBox='0 0 40 60'%3E%3Cpath d='M0,0 C40,15 40,45 0,60 Z' fill='white' /%3E%3C/svg%3E");
+    -webkit-mask-size: 40px 60px;
+    -webkit-mask-repeat: repeat-y;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60' viewBox='0 0 40 60'%3E%3Cpath d='M0,0 C40,15 40,45 0,60 Z' fill='white' /%3E%3C/svg%3E");
+    mask-size: 40px 60px;
+    mask-repeat: repeat-y;
   }
 
   #curtain-eggs {
@@ -294,7 +307,6 @@
     function switchPageWipe(url) {
       isAnimating = true;
 
-      // 【修改处】20% 的概率触发彩蛋 (五分之一)
       if (Math.random() < 0.2) {
         showRandomEgg();
       } else {
