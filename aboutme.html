@@ -153,152 +153,11 @@
   requestAnimationFrame(animate);
 })();
 </script>
-<!-- 鼠标 -->
-<div id="Html3" style="position:absolute;left:1979px;top:611px;width:75px;height:61px;z-index:35">
-<!-- 自定义图片鼠标指针（绝对防消失版） -->
-<script>
-(function() {
-  if (document.getElementById('custom-image-cursor')) return;
-
-  // ==========================================
-  // ⚙️ 配置区
-  // ==========================================
-  var imageUrl = 'images/cursor.png';      
-  var clickImageUrl = 'images/click.png';  
-  var size = 20; // 缩小一倍
-
-  var offsetX = '0%';
-  var offsetY = '0%';
-  var followSpeed = 0.6;
-
-  var clickableSelector = [
-    'a', 'button', 'input[type="submit"]', 'input[type="button"]', 
-    'input[type="reset"]', 'select', 'summary', 'label', 
-    '[role="button"]', '.ui-button', '.clickable'
-  ].join(',');
-
-  // 1. 预加载图片，确保图片存在
-  var preloadCursor = new Image();
-  var preloadClick = new Image();
-  preloadCursor.src = imageUrl;
-  preloadClick.src = clickImageUrl;
-
-  // 【核心修复】只有 cursor.png 成功加载了，才去隐藏系统鼠标并创建自定义鼠标
-  preloadCursor.onload = function() {
-    initCustomCursor();
-  };
-  
-  preloadCursor.onerror = function() {
-    console.error("鼠标指针图片加载失败，请检查路径:", imageUrl);
-    // 加载失败就保留系统鼠标，防止彻底消失
-  };
-
-  function initCustomCursor() {
-    // 1. 注入样式
-    var style= document.createElement('style');
-    style.innerHTML = `
-      * { cursor: none !important; }
-      #custom-image-cursor {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: ${size}px;
-        height: ${size}px;
-        pointer-events: none;
-        z-index: 2147483647;
-        background-image: url('${imageUrl}');
-        background-size: contain;
-        background-repeat: no-repeat;
-        background-position: center;
-        transform: translate(${offsetX}, ${offsetY});
-        transform-origin: center center;
-        will-change: transform, left, top;
-        /* 【修复】去掉 opacity: 0，保证一出生就可见 */
-      }
-      #custom-image-cursor.hovering {
-        background-image: url('${clickImageUrl}');
-      }
-    `;
-    document.head.appendChild(style);
-
-    // 2. 创建元素
-    var cursor = document.createElement('div');
-    cursor.id = 'custom-image-cursor';
-    document.body.appendChild(cursor);
-
-    // 3. 尝试读取缓存位置
-    var savedX = null;
-    var savedY = null;
-    try {
-      savedX = sessionStorage.getItem('vve_cursor_x');
-      savedY = sessionStorage.getItem('vve_cursor_y');
-    } catch(e) {
-      // 忽略缓存报错（比如本地 file:// 测试）
-    }
-
-    var mouseX = savedX ? parseFloat(savedX) : window.innerWidth / 2;
-    var mouseY = savedY ? parseFloat(savedY) : window.innerHeight / 2;
-    var cursorX = mouseX;
-    var cursorY = mouseY;
-
-    // 立刻定位，防止从左上角飞过来
-    cursor.style.left = cursorX + 'px';
-    cursor.style.top = cursorY + 'px';
-
-    // 4. 移动追踪
-    document.addEventListener('mousemove', function(e) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      
-      try {
-        sessionStorage.setItem('vve_cursor_x', mouseX);
-        sessionStorage.setItem('vve_cursor_y', mouseY);
-      } catch(e) {}
-
-      // 悬停检测（原本写在 mousemove 里的那个）
-      if (isClickable(e.target)) {
-        cursor.classList.add('hovering');
-      } else {
-        cursor.classList.remove('hovering');
-      }
-    }, { passive: true });
-
-    // 5. 平滑跟随动画
-    function render() {
-      cursorX += (mouseX - cursorX) * followSpeed;
-      cursorY += (mouseY - cursorY) * followSpeed;
-      cursor.style.left = cursorX + 'px';
-      cursor.style.top = cursorY + 'px';
-      requestAnimationFrame(render);
-    }
-    render();
-
-    // 6. 判断点击
-    function isClickable(el) {
-      return !!(el && el.nodeType === 1 && el.closest && el.closest(clickableSelector));
-    }
-
-    // 7. 悬停切换
-    document.addEventListener('mouseover', function(e) {
-      if (isClickable(e.target)) {
-        cursor.classList.add('hovering');
-      }
-    });
-
-    document.addEventListener('mouseout', function(e) {
-      if (!isClickable(e.target)) return;
-      if (isClickable(e.relatedTarget)) return;
-      cursor.classList.remove('hovering');
-    });
-  }
-
-})();
-</script></div>
 
 
 
 <!-- 随机图片 -->
-<div id="Html7" style="position:absolute;left:20px;top:701px;width:186px;height:148px;z-index:39">
+<div id="Html7" style="position:absolute;left:20px;top:701px;width:186px;height:148px;z-index:38">
 
 <div id="random-bg"></div>
 
@@ -331,7 +190,7 @@
   });
 </script></div>
 <!-- 吉祥物 -->
-<div id="Html9" style="position:absolute;left:1596px;top:65px;width:324px;height:264px;z-index:40">
+<div id="Html9" style="position:absolute;left:1596px;top:65px;width:324px;height:264px;z-index:39">
 <!-- ================= 互动角色对话模块 ================= -->
 
 <div id="de-wrapper">
@@ -540,141 +399,8 @@
   })();
 </script>
 <!-- ================= 互动角色对话模块结束 ================= --></div>
-<!-- 鼠标闪粉 -->
-<div id="Html1" style="position:absolute;left:1937px;top:523px;width:75px;height:61px;z-index:41">
-<!-- ================= 1. 鼠标星星特效模块 ================= -->
-<script>
-(function() {
-  // 【核心修复】全局单例锁：防止 Pjax 切页时重复绑定事件导致特效堆叠
-  if (window.__SparkInitialized__) return;
-  window.__SparkInitialized__ = true;
-
-  window.SparkEffect = {
-    enabled: true, 
-    sparks: [],
-    clear: function() {
-      this.sparks.forEach(function(s) {
-        if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el);
-      });
-      this.sparks.length = 0; 
-    }
-  };
-
-  var colours = ["#F4F47B", "#9A0D10", "#B0B000"];
-  var sparks = window.SparkEffect.sparks;
-  var isAnimating = false;
-  var lastSpawn = 0;
-
-  function spawn(x, y, customVx, customVy) {
-    if (!window.SparkEffect.enabled) return;
-    // 【核心修复】限制屏幕上最大星星数量（比如最多 400 颗），防止连续狂点导致浏览器卡顿
-    if (sparks.length > 400) return; 
-
-    var el = document.createElement("span");
-    el.innerText = "★";
-    var isBurst = (customVx !== undefined);
-    var size = isBurst ? (8 + Math.random() * 8) : (14 + Math.random() * 14); 
-    
-    el.style.cssText = 
-      "position: fixed; left: " + x + "px; top: " + y + "px;" +
-      "color: " + colours[Math.floor(Math.random() * colours.length)] + ";" +
-      "font-size: " + size + "px; pointer-events: none; z-index: 99999;" +
-      "user-select: none; transform: translate(-50%, -50%); will-change: transform;";
-      
-    document.body.appendChild(el);
-
-    var swayAmp = Math.random() * 0.8 + 0.2; 
-    var swayAngle = Math.random() * Math.PI * 2; 
-    var swaySpeed = 0.02 + Math.random() * 0.02; 
-
-    sparks.push({
-      el: el, x: x, y: y,
-      vx: isBurst ? customVx : (Math.random() - 0.5) * 2, 
-      vy: isBurst ? customVy : (Math.random() * 1 + 0.5),     
-      life: 1,                       
-      decay: isBurst ? (0.003 + Math.random() * 0.003) : (0.015 + Math.random() * 0.01), 
-      rot: 0, vrot: (Math.random() - 0.5) * 10,
-      isBurst: isBurst, swayAmp: swayAmp, swayAngle: swayAngle, swaySpeed: swaySpeed
-    });
-
-    if (!isAnimating) {
-      isAnimating = true;
-      requestAnimationFrame(update);
-    }
-  }
-
-  function spawnBurst(x, y) {
-    if (!window.SparkEffect.enabled) return;
-    var burstCount = 15; 
-    for (var i = 0; i < burstCount; i++) {
-      var angle = Math.random() * Math.PI - Math.PI; 
-      var speed = Math.random() * 3 + 1; 
-      var vx = Math.cos(angle) * speed;
-      var vy = Math.sin(angle) * speed - 1.5; 
-      spawn(x, y, vx, vy);
-    }
-  }
-
-  function update() {
-    for (var i = sparks.length - 1; i >= 0; i--) {
-      var s = sparks[i];
-      if (s.isBurst) {
-        s.vx *= 0.97; s.vy *= 0.97; s.vy += 0.06; 
-        s.swayAngle += s.swaySpeed;
-        s.x += s.vx + (Math.sin(s.swayAngle) * s.swayAmp);
-        s.y += s.vy;
-      } else {
-        s.x += s.vx; s.y += s.vy;
-      }
-      
-      s.rot += s.vrot;
-      s.life -= s.decay;
-
-      if (s.life <= 0) {
-        if (s.el.parentNode) s.el.parentNode.removeChild(s.el);
-        sparks.splice(i, 1);
-        continue;
-      }
-
-      s.el.style.left = s.x + "px";
-      s.el.style.top = s.y + "px";
-      var scale = s.isBurst ? Math.min(1, s.life / 0.6) : s.life;
-      s.el.style.transform = "translate(-50%, -50%) scale(" + scale + ") rotate(" + s.rot + "deg)";
-    }
-
-    if (sparks.length > 0) {
-      requestAnimationFrame(update);
-    } else {
-      isAnimating = false;
-    }
-  }
-
-  document.addEventListener("mousemove", function(e) {
-    if (!window.SparkEffect.enabled) return;
-    var now = Date.now();
-    if (now - lastSpawn < 30) return; 
-    lastSpawn = now;
-    spawn(e.clientX, e.clientY);
-  });
-
-  document.addEventListener("click", function(e) {
-    // 【核心修复】如果点击的元素在我们的右键菜单内部，或者右键菜单弹窗本身，坚决不触发星星
-    var menu = document.getElementById('my-custom-menu');
-    if (menu && menu.contains(e.target)) return; 
-    if (e.target.closest('#my-custom-menu')) return;
-    
-    spawnBurst(e.clientX, e.clientY);
-  });
-
-  document.addEventListener("touchstart", function(e) {
-    if (!window.SparkEffect.enabled) return;
-    if (e.touches.length > 0) spawnBurst(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
-
-})();
-</script></div>
 <!-- 显示 -->
-<div id="Html8" style="position:absolute;left:620px;top:207px;width:235px;height:180px;z-index:42">
+<div id="Html8" style="position:absolute;left:620px;top:207px;width:235px;height:180px;z-index:40">
 <!-- ================= 例会2 / 例会3 悬浮切换模块 ================= -->
 
 <div class="example-hover-module">
@@ -685,7 +411,7 @@
   <img src="images/例会3.png" class="img-hover" alt="例会3">
 </div>
 <!-- ================= 模块结束 ================= --></div>
-<div style="z-index:43">
+<div style="z-index:41">
 <script>
 var disabled_message = "";
 document.oncontextmenu = function() 
@@ -710,10 +436,9 @@ document.onmousedown = function md(e)
 }
 </script>
 </div>
-<!-- ================= 子页面公用代码（放入所有子页面底部） ================= -->
+<!-- ================= 子页面公用代码（纯净版·绝对单指针） ================= -->
 
 <div id="my-custom-menu">
-  <!-- 1. 音乐播放器排在最上面 -->
   <div class="menu-item" id="menu-music-toggle">
     <div class="menu-inner">
       <span class="music-name-display">音乐播放器：<span id="music-name">读取中...</span></span>
@@ -724,8 +449,6 @@ document.onmousedown = function md(e)
       </span>
     </div>
   </div>
-  
-  <!-- 2. 星星开关排在下面 -->
   <div class="menu-item" id="menu-spark-toggle">
     <div class="menu-inner"><span id="spark-status-text">鼠标星星特效 (开)</span></div>
   </div>
@@ -733,26 +456,19 @@ document.onmousedown = function md(e)
 
 <script>
 (function() {
+  // 【绝对单例锁】不仅锁变量，还锁整个 window，防止被二次执行
   if (window.__ChildPageInitialized__) return;
   window.__ChildPageInitialized__ = true;
 
-  // ==========================================
-  // 【新增核心】拦截点击，向父页面发送无闪跳转指令
-  // ==========================================
+  // ---- 0. 拦截点击，发送跳转指令 ----
   document.addEventListener('click', function(e) {
     var link = e.target.closest('a');
     if (link && link.getAttribute('href')) {
       var href = link.getAttribute('href');
-      // 排除锚点、JS空链接、外部链接
       if (href.startsWith('#') || href.startsWith('javascript:') || href.includes('://')) return;
-      
-      // 如果是在 iframe 里
       if (window.parent && window.parent !== window) {
-        e.preventDefault(); // 阻止 iframe 自己刷新！
-        window.parent.postMessage({
-          type: 'navigate',
-          url: href
-        }, '*');
+        e.preventDefault();
+        window.parent.postMessage({ type: 'navigate', url: href }, '*');
       }
     }
   });
@@ -800,7 +516,77 @@ document.onmousedown = function md(e)
     for (var i = 0; i < 15; i++) { var angle = Math.random()*Math.PI-Math.PI; var speed = Math.random()*3+1; spawn(e.clientX, e.clientY, Math.cos(angle)*speed, Math.sin(angle)*speed-1.5); }
   });
 
-  // ---- 2. 通信与音乐 UI ----
+  // ---- 2. 自定义鼠标指针（纯净版） ----
+  var imageUrl = 'images/cursor.png';      
+  var clickImageUrl = 'images/click.png';  
+  var size = 20; 
+  var offsetX = '0%'; var offsetY = '0%';
+  var followSpeed = 0.6;
+  var clickableSelector = 'a, button, input[type="submit"], input[type="button"], input[type="reset"], select, summary, label, [role="button"], .ui-button, .clickable';
+
+  var preloadCursor = new Image();
+  preloadCursor.src = imageUrl;
+
+  preloadCursor.onload = function() {
+    // 【核心防双指针】如果页面上已经存在，直接退出，绝对不生成第二个
+    if (document.getElementById('custom-image-cursor')) return;
+
+    var style = document.createElement('style');
+    style.innerHTML = `
+      * { cursor: none !important; }
+      #custom-image-cursor {
+        position: fixed; top: 0; left: 0;
+        width: ${size}px; height: ${size}px;
+        pointer-events: none; z-index: 2147483647;
+        background-image: url('${imageUrl}');
+        background-size: contain; background-repeat: no-repeat; background-position: center;
+        transform: translate(${offsetX}, ${offsetY});
+        transform-origin: center center; will-change: transform, left, top;
+      }
+      #custom-image-cursor.hovering { background-image: url('${clickImageUrl}'); }
+    `;
+    document.head.appendChild(style);
+
+    var cursor = document.createElement('div');
+    cursor.id = 'custom-image-cursor';
+    document.body.appendChild(cursor);
+
+    var savedX = null, savedY = null;
+    try {
+      savedX = sessionStorage.getItem('vve_cursor_x');
+      savedY = sessionStorage.getItem('vve_cursor_y');
+    } catch(e) {}
+
+    var mouseX = savedX ? parseFloat(savedX) : window.innerWidth / 2;
+    var mouseY = savedY ? parseFloat(savedY) : window.innerHeight / 2;
+    var cursorX = mouseX, cursorY = mouseY;
+
+    cursor.style.left = cursorX + 'px'; cursor.style.top = cursorY + 'px';
+
+    document.addEventListener('mousemove', function(e) {
+      mouseX = e.clientX; mouseY = e.clientY;
+      try {
+        sessionStorage.setItem('vve_cursor_x', mouseX);
+        sessionStorage.setItem('vve_cursor_y', mouseY);
+      } catch(e) {}
+
+      if (e.target.closest(clickableSelector)) {
+        cursor.classList.add('hovering');
+      } else {
+        cursor.classList.remove('hovering');
+      }
+    }, { passive: true });
+
+    function render() {
+      cursorX += (mouseX - cursorX) * followSpeed;
+      cursorY += (mouseY - cursorY) * followSpeed;
+      cursor.style.left = cursorX + 'px'; cursor.style.top = cursorY + 'px';
+      requestAnimationFrame(render);
+    }
+    render();
+  };
+
+  // ---- 3. 通信与音乐 UI ----
   window.updateMusicPanelUI = function() {
     if (window.parent && window.parent.GlobalPlayer) {
       var status = window.parent.GlobalPlayer.getStatus();
@@ -808,13 +594,13 @@ document.onmousedown = function md(e)
       document.getElementById('music-play-pause').innerText = status.isPlaying ? '⏸' : '▶';
     }
   };
-  setTimeout(window.updateMusicPanelUI, 100); // 初始化
+  setTimeout(window.updateMusicPanelUI, 100); 
 
   document.getElementById('music-prev').onclick = function(e) { e.stopPropagation(); if(window.parent.GlobalPlayer) window.parent.GlobalPlayer.prev(); };
   document.getElementById('music-play-pause').onclick = function(e) { e.stopPropagation(); if(window.parent.GlobalPlayer) window.parent.GlobalPlayer.toggle(); };
   document.getElementById('music-next').onclick = function(e) { e.stopPropagation(); if(window.parent.GlobalPlayer) window.parent.GlobalPlayer.next(); };
 
-  // ---- 3. 右键菜单 ----
+  // ---- 4. 右键菜单控制 ----
   var sparkT = document.getElementById('menu-spark-toggle');
   var sparkText = document.getElementById('spark-status-text');
   if (sparkText) sparkText.innerText = '鼠标星星特效 (' + (window.SparkEffect.enabled ? '开' : '关') + ')';
@@ -826,6 +612,11 @@ document.onmousedown = function md(e)
       window.SparkEffect.enabled = isNowActive;
       localStorage.setItem('vve_spark_enabled', isNowActive);
       sparkText.innerText = '鼠标星星特效 (' + (isNowActive ? '开' : '关') + ')';
+      
+      if (window.parent && window.parent.SparkEffect) {
+        window.parent.SparkEffect.enabled = isNowActive;
+        if (!isNowActive) window.parent.SparkEffect.clear();
+      }
       if (!isNowActive) window.SparkEffect.clear();
     };
   }

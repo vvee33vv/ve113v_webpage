@@ -9,25 +9,56 @@
     src: url('fonts/UranusPixel11Px.ttf') format('truetype'); 
   }
 
+  :root {
+    --stripe-bg: repeating-linear-gradient(
+      to bottom,
+      #8B1B0D 0px, 
+      #8B1B0D 20px, 
+      #75230A 20px, 
+      #75230A 40px
+    );
+    --shadow-color: rgb(50, 48, 2); 
+  }
+
   body, html { 
     margin: 0; padding: 0; width: 100%; height: 100%; 
     overflow: hidden; 
-    background: #8B1B0D; /* 底层暗红 */
+    background: var(--stripe-bg); 
+    user-select: none; 
+    -webkit-user-select: none; 
   }
 
-  /* 预加载屏幕 */
+  /* ==========================================
+     1. 预加载屏幕
+     ========================================== */
   #preloader {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: #8B1B0D; color: #F4F47B; 
+    background: var(--stripe-bg); 
+    color: #F4F47B; 
     display: flex; flex-direction: column; justify-content: center; align-items: center;
     gap: 20px; font-family: 'Uranus Pixel 11Px', 'Courier New', monospace;
     font-size: 24px; letter-spacing: 2px; -webkit-font-smoothing: none;
     z-index: 999999;
+    transform-origin: center center;
+  }
+
+  #preloader-text { 
+    text-shadow: 2px 2px 0 var(--shadow-color); 
+    position: relative;
+    z-index: 2;
+    transform-origin: center center;
   }
 
   .progress-container {
     width: 300px; height: 20px;
-    border: 4px solid #F4F47B; padding: 2px; background: transparent; box-sizing: border-box;
+    border: 4px solid #F4F47B; padding: 2px; 
+    /* 【修改处】空进度条背景色改为与阴影一致 */
+    background: var(--shadow-color); 
+    box-sizing: border-box;
+    box-shadow: 2px 2px 0 var(--shadow-color);
+    position: relative;
+    z-index: 2;
+    transform-origin: center center;
   }
   .progress-fill {
     width: 0%; height: 100%; background-color: #F4F47B; transition: width 0.1s linear;
@@ -35,46 +66,83 @@
 
   #skip-btn {
     display: none; position: absolute; top: calc(50% + 40px);
-    font-size: 16px; cursor: pointer; opacity: 0.7; text-decoration: underline;
+    font-size: 16px; cursor: pointer; opacity: 0.9; text-decoration: underline;
+    text-shadow: 1px 1px 0 var(--shadow-color);
   }
   #skip-btn:hover { opacity: 1; }
 
   /* ==========================================
-     双 Iframe 底层堆叠 (不用渐变，不用 opacity)
+     【核心】随机重力掉落引擎
      ========================================== */
-  .site-frame { 
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%; 
-    border: none; 
-    z-index: 1;
-    background-color: transparent; 
+  @keyframes fall-bg {
+    0% { transform: translate(0, 0) rotate(0); animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+    100% { transform: translate(var(--bg-x), 130vh) rotate(var(--bg-deg)); }
   }
-  
-  /* 当前显示的页面在最上层 */
-  .site-frame.active {
-    z-index: 2;
+  @keyframes fall-text {
+    0% { transform: translate(0, 0) rotate(0); animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+    100% { transform: translate(var(--text-x), 140vh) rotate(var(--text-deg)); }
+  }
+  @keyframes fall-bar {
+    0% { transform: translate(0, 0) rotate(0); animation-timing-function: cubic-bezier(0.55, 0.085, 0.68, 0.53); }
+    100% { transform: translate(var(--bar-x), 120vh) rotate(var(--bar-deg)); }
   }
 
+  .anim-text-fall { animation: fall-text 1.15s forwards; }
+  .anim-bar-fall { animation: fall-bar 1.05s forwards; }
+  .anim-bg-fall { animation: fall-bg 1.1s forwards; animation-delay: 0.15s; }
+
   /* ==========================================
-     幕布滑行转场层 (Wipe Effect)
+     2. 双 Iframe 基础
+     ========================================== */
+  .site-frame { 
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+    border: none; z-index: 1; background-color: transparent; 
+  }
+  .site-frame.active { z-index: 2; }
+
+  /* ==========================================
+     3. 带有波浪花纹边缘的转场幕布
      ========================================== */
   #curtain {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: #8B1B0D; /* 幕布颜色：暗红色 */
-    z-index: 99999;
-    /* 初始状态藏在屏幕右侧外面 */
-    transform: translateX(100%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    /* 使用 transform 移动，极其流畅 */
-    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--stripe-bg); z-index: 99999;
+    transform: translate3d(calc(100% + 40px), 0, 0);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; justify-content: center; align-items: center;
+  }
+  #curtain::before {
+    content: ''; position: absolute; left: -40px; top: 0; width: 40px; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60' viewBox='0 0 40 60'%3E%3Cpath d='M40,0 C0,15 0,45 40,60 Z' fill='%238B1B0D' /%3E%3C/svg%3E");
+    background-repeat: repeat-y; background-size: 40px 60px;
+  }
+  #curtain::after {
+    content: ''; position: absolute; right: -40px; top: 0; width: 40px; height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60' viewBox='0 0 40 60'%3E%3Cpath d='M0,0 C40,15 40,45 0,60 Z' fill='%238B1B0D' /%3E%3C/svg%3E");
+    background-repeat: repeat-y; background-size: 40px 60px;
+  }
+
+  #curtain-eggs {
+    display: flex; justify-content: center; align-items: center;
+    transform: translate3d(20vw, 0, 0); transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 10;
+  }
+
+  .egg-text {
+    font-family: 'Uranus Pixel 11Px', 'Courier New', monospace; font-size: 24px;
+    color: #F4F47B; text-shadow: 2px 2px 0 var(--shadow-color);
+    letter-spacing: 2px; -webkit-font-smoothing: none; white-space: nowrap;
+  }
+  .egg-img {
+    max-width: 200px; max-height: 200px; object-fit: contain; filter: drop-shadow(2px 2px 0 var(--shadow-color));
   }
 
   #global-audio { display: none; }
+
+  /* ==========================================
+     【关键修复】当进入网站后，隐藏外壳的鼠标指针
+     ========================================== */
+  body.site-loaded #custom-image-cursor {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
@@ -87,17 +155,14 @@
 
   <audio id="global-audio"></audio>
   
-  <!-- 网站内容 -->
   <iframe id="frame-a" class="site-frame active" src="homepage.html"></iframe>
   <iframe id="frame-b" class="site-frame"></iframe>
 
-  <!-- 纯色转场幕布 -->
-  <div id="curtain"></div>
+  <div id="curtain">
+    <div id="curtain-eggs"></div>
+  </div>
 
   <script>
-    // ==========================================
-    // 1. 预加载逻辑
-    // ==========================================
     const frameA = document.getElementById('frame-a');
     const frameB = document.getElementById('frame-b');
     const preloader = document.getElementById('preloader');
@@ -105,6 +170,8 @@
     const preloaderText = document.getElementById('preloader-text');
     const skipBtn = document.getElementById('skip-btn');
     const curtain = document.getElementById('curtain');
+    const curtainEggs = document.getElementById('curtain-eggs');
+    const progressContainer = document.querySelector('.progress-container');
 
     let currentProgress = 0;
     let progressInterval = null;
@@ -123,6 +190,38 @@
       if (!isLoaded && !isSkipped) skipBtn.style.display = 'block';
     }, 2000);
 
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    const eggData = [
+      { type: 'text', content: '测试测试测试XDD' },
+      { type: 'text', content: '啦啦啦啦' },
+      { type: 'text', content: '这里有一行字' },
+      { type: 'text', content: '你好呀' },
+      { type: 'image', content: 'images/easteregg/1.png' },
+      { type: 'image', content: 'images/easteregg/2.gif' }
+    ];
+
+    function showRandomEgg() {
+      curtainEggs.innerHTML = ''; 
+      const randomIndex = Math.floor(Math.random() * eggData.length);
+      const egg = eggData[randomIndex];
+
+      if (egg.type === 'text') {
+        const div = document.createElement('div');
+        div.className = 'egg-text';
+        div.innerText = egg.content;
+        curtainEggs.appendChild(div);
+      } else if (egg.type === 'image') {
+        const img = document.createElement('img');
+        img.className = 'egg-img';
+        img.src = egg.content;
+        img.alt = 'easteregg';
+        curtainEggs.appendChild(img);
+      }
+    }
+
     function enterSite() {
       clearInterval(progressInterval);
       clearTimeout(skipTimeout);
@@ -131,8 +230,33 @@
       skipBtn.style.display = 'none';
       
       setTimeout(() => {
-        preloader.style.display = 'none'; 
-      }, 600); 
+        preloader.style.setProperty('--bg-x', random(-5, 5) + 'vw');
+        preloader.style.setProperty('--bg-deg', random(-10, 10) + 'deg');
+        
+        preloaderText.style.setProperty('--text-x', random(-25, 25) + 'vw');
+        preloaderText.style.setProperty('--text-deg', random(-45, 45) + 'deg');
+        
+        progressContainer.style.setProperty('--bar-x', random(-15, 15) + 'vw');
+        progressContainer.style.setProperty('--bar-deg', random(-90, 90) + 'deg');
+
+        // 进入网站，加上这个标记，外壳的鼠标指针瞬间隐身！
+        document.body.classList.add('site-loaded');
+
+        // 顺便清除外壳星星，交接给 iframe 子页面
+        if (window.SparkEffect && window.SparkEffect.clear) {
+          window.SparkEffect.clear();
+        }
+
+        preloaderText.classList.add('anim-text-fall');
+        progressContainer.classList.add('anim-bar-fall');
+        skipBtn.classList.add('anim-bar-fall');
+        preloader.classList.add('anim-bg-fall');
+
+        preloader.addEventListener('animationend', () => {
+          preloader.style.display = 'none'; 
+        }, { once: true });
+        
+      }, 400); 
     }
 
     frameA.addEventListener('load', () => {
@@ -148,16 +272,13 @@
       enterSite();
     });
 
-    // ==========================================
-    // 2. 跨 Iframe 通信与幕布滑行转场
-    // ==========================================
     let activeFrame = frameA;
     let inactiveFrame = frameB;
-    let isAnimating = false; // 防连点保护
+    let isAnimating = false;
 
     window.addEventListener('message', function(event) {
       if (event.data && event.data.type === 'navigate') {
-        if (isAnimating) return; // 如果正在转场，忽略点击
+        if (isAnimating) return; 
         
         let url = event.data.url;
         if (url === 'index.html' || url === './index.html' || url === '/') {
@@ -170,59 +291,63 @@
       }
     });
 
-    // 核心：幕布滑行切换
     function switchPageWipe(url) {
       isAnimating = true;
 
-      // 1. 幕布从右侧滑入，盖住屏幕 (耗时 0.35s)
-      curtain.style.transform = 'translateX(0)';
+      if (Math.random() < 0.1) {
+        showRandomEgg();
+      } else {
+        curtainEggs.innerHTML = ''; 
+      }
 
-      // 2. 等幕布完全盖住后，开始偷偷加载新页面
+      curtain.style.transform = 'translate3d(0, 0, 0)';
+      curtainEggs.style.transform = 'translate3d(0, 0, 0)';
+
       setTimeout(() => {
         inactiveFrame.src = url;
         
         inactiveFrame.onload = function() {
           inactiveFrame.onload = null;
-
-          // 3. 瞬间切换两个 iframe 的层级（此时幕布挡着，用户看不见）
           inactiveFrame.classList.add('active');
           activeFrame.classList.remove('active');
 
-          // 4. 互换身份
           let temp = activeFrame;
           activeFrame = inactiveFrame;
           inactiveFrame = temp;
 
-          // 5. 通知新页面更新音乐面板
           setTimeout(() => {
             if (activeFrame.contentWindow && activeFrame.contentWindow.updateMusicPanelUI) {
               activeFrame.contentWindow.updateMusicPanelUI();
             }
           }, 100);
 
-          // 6. 幕布继续向左滑出屏幕 (耗时 0.35s)
-          // 稍微等 50ms，确保浏览器已经渲染了新页面
           setTimeout(() => {
-            curtain.style.transform = 'translateX(-100%)';
+            curtain.style.transform = 'translate3d(calc(-100% - 40px), 0, 0)';
+            curtainEggs.style.transform = 'translate3d(-20vw, 0, 0)';
             
-            // 7. 等滑出动画彻底结束，把幕布瞬移回右侧，为下一次做准备
             setTimeout(() => {
-              curtain.style.transition = 'none'; // 关闭动画
-              curtain.style.transform = 'translateX(100%)'; // 瞬移回右侧
-              // 强制重绘
-              void curtain.offsetWidth; 
-              curtain.style.transition = 'transform 0.35s cubic-bezier(0.4, 0, 0.2, 1)'; // 恢复动画
+              curtain.style.transition = 'none'; 
+              curtain.style.transform = 'translate3d(calc(100% + 40px), 0, 0)'; 
               
-              isAnimating = false; // 允许下一次点击
-            }, 350);
+              curtainEggs.style.transition = 'none';
+              curtainEggs.style.transform = 'translate3d(20vw, 0, 0)';
+              
+              void curtain.offsetWidth; 
+              void curtainEggs.offsetWidth;
+              
+              curtain.style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)'; 
+              curtainEggs.style.transition = 'transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)';
+              
+              isAnimating = false; 
+            }, 400);
 
           }, 50);
         };
-      }, 350);
+      }, 400); 
     }
 
     // ==========================================
-    // 3. 全局音乐播放器
+    // 全局音乐播放器
     // ==========================================
     const audio = document.getElementById('global-audio');
     const playlist = [
@@ -284,6 +409,189 @@
         activeFrame.contentWindow.updateMusicPanelUI();
       }
     }
+  </script>
+
+  <!-- ========================================== -->
+  <!-- 外壳全局鼠标指针、星星特效、防右键防选中 -->
+  <!-- ========================================== -->
+  <script>
+    // 防右键
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+    });
+
+    // 自定义鼠标指针
+    (function() {
+      if (document.getElementById('custom-image-cursor')) return;
+
+      var imageUrl = 'images/cursor.png';      
+      var clickImageUrl = 'images/click.png';  
+      var size = 20; 
+
+      var offsetX = '0%';
+      var offsetY = '0%';
+      var followSpeed = 0.6;
+
+      var clickableSelector = 'a, button, input[type="submit"], input[type="button"], input[type="reset"], select, summary, label, [role="button"], .ui-button, .clickable';
+
+      var preloadCursor = new Image();
+      var preloadClick = new Image();
+      preloadCursor.src = imageUrl;
+      preloadClick.src = clickImageUrl;
+
+      preloadCursor.onload = function() {
+        initCustomCursor();
+      };
+
+      function initCustomCursor() {
+        var style = document.createElement('style');
+        style.innerHTML = `
+          * { cursor: none !important; }
+          #custom-image-cursor {
+            position: fixed; top: 0; left: 0;
+            width: ${size}px; height: ${size}px;
+            pointer-events: none; z-index: 2147483647;
+            background-image: url('${imageUrl}');
+            background-size: contain; background-repeat: no-repeat; background-position: center;
+            transform: translate(${offsetX}, ${offsetY});
+            transform-origin: center center; will-change: transform, left, top;
+          }
+          #custom-image-cursor.hovering { background-image: url('${clickImageUrl}'); }
+        `;
+        document.head.appendChild(style);
+
+        var cursor = document.createElement('div');
+        cursor.id = 'custom-image-cursor';
+        document.body.appendChild(cursor);
+
+        var savedX = null;
+        var savedY = null;
+        try {
+          savedX = sessionStorage.getItem('vve_cursor_x');
+          savedY = sessionStorage.getItem('vve_cursor_y');
+        } catch(e) {}
+
+        var mouseX = savedX ? parseFloat(savedX) : window.innerWidth / 2;
+        var mouseY = savedY ? parseFloat(savedY) : window.innerHeight / 2;
+        var cursorX = mouseX;
+        var cursorY = mouseY;
+
+        cursor.style.left = cursorX + 'px';
+        cursor.style.top = cursorY + 'px';
+
+        document.addEventListener('mousemove', function(e) {
+          mouseX = e.clientX; mouseY = e.clientY;
+          try {
+            sessionStorage.setItem('vve_cursor_x', mouseX);
+            sessionStorage.setItem('vve_cursor_y', mouseY);
+          } catch(e) {}
+
+          if (e.target.closest(clickableSelector)) {
+            cursor.classList.add('hovering');
+          } else {
+            cursor.classList.remove('hovering');
+          }
+        }, { passive: true });
+
+        function render() {
+          cursorX += (mouseX - cursorX) * followSpeed;
+          cursorY += (mouseY - cursorY) * followSpeed;
+          cursor.style.left = cursorX + 'px';
+          cursor.style.top = cursorY + 'px';
+          requestAnimationFrame(render);
+        }
+        render();
+      }
+    })();
+
+    // 鼠标星星特效
+    (function() {
+      if (window.__SparkInitialized__) return;
+      window.__SparkInitialized__ = true;
+
+      window.SparkEffect = {
+        enabled: true, sparks: [],
+        clear: function() {
+          this.sparks.forEach(function(s) { if (s.el && s.el.parentNode) s.el.parentNode.removeChild(s.el); });
+          this.sparks.length = 0; 
+        }
+      };
+
+      var colours = ["#F4F47B", "#9A0D10", "#B0B000"];
+      var sparks = window.SparkEffect.sparks;
+      var isAnimating = false;
+      var lastSpawn = 0;
+
+      function spawn(x, y, customVx, customVy) {
+        if (!window.SparkEffect.enabled || sparks.length > 300) return;
+
+        var el = document.createElement("span");
+        el.innerText = "★";
+        var isBurst = (customVx !== undefined);
+        var size = isBurst ? (8 + Math.random() * 8) : (14 + Math.random() * 14); 
+        
+        el.style.cssText = 
+          "position: fixed; left: 0; top: 0;" +
+          "color: " + colours[Math.floor(Math.random() * colours.length)] + ";" +
+          "font-size: " + size + "px; pointer-events: none; z-index: 99999;" +
+          "user-select: none; will-change: transform;";
+          
+        document.body.appendChild(el);
+
+        sparks.push({
+          el: el, x: x, y: y,
+          vx: isBurst ? customVx : (Math.random() - 0.5) * 2, 
+          vy: isBurst ? customVy : (Math.random() * 1 + 0.5),     
+          life: 1, decay: isBurst ? (0.003 + Math.random() * 0.003) : (0.015 + Math.random() * 0.01), 
+          rot: 0, vrot: (Math.random() - 0.5) * 10, isBurst: isBurst,
+          swayAmp: Math.random() * 0.8 + 0.2, swayAngle: Math.random() * Math.PI * 2, swaySpeed: 0.02 + Math.random() * 0.02
+        });
+
+        if (!isAnimating) {
+          isAnimating = true;
+          requestAnimationFrame(updateSparks);
+        }
+      }
+
+      function updateSparks() {
+        for (var i = sparks.length - 1; i >= 0; i--) {
+          var s = sparks[i];
+          if (s.isBurst) {
+            s.vx *= 0.97; s.vy *= 0.97; s.vy += 0.06; 
+            s.swayAngle += s.swaySpeed;
+            s.x += s.vx + (Math.sin(s.swayAngle) * s.swayAmp);
+            s.y += s.vy;
+          } else {
+            s.x += s.vx; s.y += s.vy;
+          }
+          s.rot += s.vrot; s.life -= s.decay;
+
+          if (s.life <= 0) {
+            if (s.el.parentNode) s.el.parentNode.removeChild(s.el);
+            sparks.splice(i, 1);
+            continue;
+          }
+          var scale = s.isBurst ? Math.min(1, s.life / 0.6) : s.life;
+          s.el.style.transform = 'translate(' + s.x + 'px, ' + s.y + 'px) translate(-50%, -50%) scale(' + scale + ') rotate(' + s.rot + 'deg)';
+        }
+        if (sparks.length > 0) requestAnimationFrame(updateSparks);
+        else isAnimating = false;
+      }
+
+      document.addEventListener("mousemove", function(e) {
+        if (!window.SparkEffect.enabled) return;
+        var now = Date.now(); if (now - lastSpawn < 30) return; lastSpawn = now; spawn(e.clientX, e.clientY);
+      });
+
+      document.addEventListener("click", function(e) {
+        if (e.target.closest('#my-custom-menu') || !window.SparkEffect.enabled) return;
+        for (var i = 0; i < 15; i++) {
+          var angle = Math.random() * Math.PI - Math.PI; 
+          var speed = Math.random() * 3 + 1; 
+          spawn(e.clientX, e.clientY, Math.cos(angle) * speed, Math.sin(angle) * speed - 1.5);
+        }
+      });
+    })();
   </script>
 </body>
 </html>
