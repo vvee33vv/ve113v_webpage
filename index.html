@@ -24,10 +24,10 @@
     background: #8B1B0D; 
     color: #F4F47B; /* 黄字 */
     display: flex;
-    flex-direction: column; /* 垂直排列 */
+    flex-direction: column; 
     justify-content: center;
     align-items: center;
-    gap: 20px; /* 文字和进度条的间距 */
+    gap: 15px; /* 调小了间距，给 skip 留空间 */
     font-family: 'Uranus Pixel 11Px', 'Courier New', monospace;
     font-size: 24px;
     letter-spacing: 2px;
@@ -53,11 +53,27 @@
     transition: width 0.1s linear;
   }
 
+  /* Skip 按钮样式 */
+  #skip-btn {
+    display: none; /* 默认隐藏 */
+    margin-top: 20px;
+    font-size: 16px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  #skip-btn:hover {
+    opacity: 1;
+  }
+
   /* 网站 iframe 样式 */
   #main-frame { 
     width: 100%; height: 100%; border: none; display: block; 
     opacity: 0; /* 初始透明，加载完后显示 */
     transition: opacity 0.4s ease;
+    background-color: #8B1B0D; /* 防止加载中闪白 */
   }
   #main-frame.loaded {
     opacity: 1;
@@ -75,6 +91,7 @@
     <div class="progress-container">
       <div class="progress-fill" id="progress-bar"></div>
     </div>
+    <div id="skip-btn">skip?</div>
   </div>
 
   <!-- 隐藏的全局音乐播放器 -->
@@ -85,46 +102,68 @@
 
   <script>
     // ==========================================
-    // 1. 带进度条的预加载逻辑
+    // 1. 预加载逻辑与 Skip 功能
     // ==========================================
     const frame = document.getElementById('main-frame');
     const preloader = document.getElementById('preloader');
     const progressBar = document.getElementById('progress-bar');
     const preloaderText = document.getElementById('preloader-text');
+    const skipBtn = document.getElementById('skip-btn');
 
     let currentProgress = 0;
     let progressInterval = null;
     let isLoaded = false;
+    let isSkipped = false;
 
     // 模拟进度条：一点点往前挪，最多到 90%
     progressInterval = setInterval(() => {
-      if (currentProgress < 90 && !isLoaded) {
-        // 每次随机增加 1~5%，显得更真实
-        currentProgress += Math.random() * 4 + 1;
+      if (currentProgress < 90 && !isLoaded && !isSkipped) {
+        currentProgress += Math.random() * 3 + 1;
         if (currentProgress > 90) currentProgress = 90;
         progressBar.style.width = currentProgress + '%';
       }
     }, 100);
 
+    // 2 秒后显示 Skip 按钮（如果还没加载完的话）
+    const skipTimeout = setTimeout(() => {
+      if (!isLoaded && !isSkipped) {
+        skipBtn.style.display = 'block';
+      }
+    }, 2000);
+
+    // 统一的进入网站函数
+    function enterSite() {
+      if (isSkipped && !isLoaded) {
+         // 如果是强制跳过，直接瞬间填满
+         progressBar.style.width = '100%';
+      }
+      
+      clearInterval(progressInterval);
+      clearTimeout(skipTimeout);
+      
+      progressBar.style.width = '100%';
+      preloaderText.innerText = "all done！";
+      skipBtn.style.display = 'none';
+      
+      setTimeout(() => {
+        frame.classList.add('loaded'); // 让网页淡入
+        preloader.style.display = 'none'; // 隐藏加载屏幕
+      }, 600); // 停留 0.6 秒让访客看清 all done！
+    }
+
     // 当 iframe 真的加载完毕时触发
     frame.addEventListener('load', () => {
+      if (isSkipped) return; // 如果已经跳过了就不管了
       isLoaded = true;
-      clearInterval(progressInterval); // 停止模拟
-      
-      // 瞬间把进度条填满
-      progressBar.style.width = '100%';
-      
-      // 延迟一点点，让进度条填满的动画结束
-      setTimeout(() => {
-        // 显示 all done！
-        preloaderText.innerText = "all done！";
-        
-        // 停留 800 毫秒，让访客看清 all done！和满格的进度条
-        setTimeout(() => {
-          frame.classList.add('loaded'); // 让网页淡入
-          preloader.style.display = 'none'; // 隐藏加载屏幕
-        }, 800);
-      }, 100);
+      clearInterval(progressInterval);
+      enterSite();
+    });
+
+    // 点击 Skip 跳过加载
+    skipBtn.addEventListener('click', () => {
+      if (isLoaded) return; 
+      isSkipped = true;
+      enterSite();
     });
 
     // ==========================================
