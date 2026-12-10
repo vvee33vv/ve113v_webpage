@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <title>VE113V Webpage</title>
 <style>
-  /* 引入你的像素字体 */
   @font-face {
     font-family: 'Uranus Pixel 11Px';
     src: url('fonts/UranusPixel11Px.ttf') format('truetype'); 
@@ -14,20 +13,21 @@
   body, html { 
     margin: 0; padding: 0; width: 100%; height: 100%; 
     overflow: hidden; 
-    background: #8B1B0D; /* 深红色背景 */
+    /* 【修改】改成和网页相近的颜色，或者如果你想透出网页背景，可以改成 transparent */
+    background: #4a4a1c; /* 建议改成你网页边缘的颜色，这样切页时不会突兀 */
   }
 
   /* 预加载屏幕样式 */
   #preloader {
     position: fixed;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: #8B1B0D; 
-    color: #F4F47B; /* 黄字 */
+    background: #8B1B0D; /* 你的暗红加载背景 */
+    color: #F4F47B; 
     display: flex;
     flex-direction: column; 
     justify-content: center;
     align-items: center;
-    gap: 20px; /* 恢复原来的间距 */
+    gap: 20px; 
     font-family: 'Uranus Pixel 11Px', 'Courier New', monospace;
     font-size: 24px;
     letter-spacing: 2px;
@@ -35,58 +35,41 @@
     z-index: 999999; 
   }
 
-  /* 进度条外壳（像素风） */
+  /* 进度条外壳 */
   .progress-container {
-    width: 300px;
-    height: 20px;
-    border: 4px solid #F4F47B; /* 亮黄边框 */
-    padding: 2px;
-    background: transparent;
-    box-sizing: border-box;
+    width: 300px; height: 20px;
+    border: 4px solid #F4F47B; padding: 2px;
+    background: transparent; box-sizing: border-box;
   }
 
-  /* 进度条填充核心 */
+  /* 进度条填充 */
   .progress-fill {
-    width: 0%;
-    height: 100%;
-    background-color: #F4F47B; /* 填充也是亮黄 */
+    width: 0%; height: 100%; background-color: #F4F47B; 
     transition: width 0.1s linear;
   }
 
-  /* Skip 按钮样式 */
+  /* Skip 按钮（绝对定位不占位置） */
   #skip-btn {
-    display: none; /* 默认隐藏 */
-    position: absolute; /* 【核心修改】绝对定位，脱离文档流，不影响其他元素 */
-    top: calc(50% + 40px); /* 定位在进度条下方固定的位置 */
-    font-size: 16px;
-    cursor: pointer;
-    opacity: 0.7;
-    transition: opacity 0.2s;
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    display: none; position: absolute; top: calc(50% + 40px);
+    font-size: 16px; cursor: pointer; opacity: 0.7;
+    transition: opacity 0.2s; text-decoration: underline; text-underline-offset: 4px;
   }
-  #skip-btn:hover {
-    opacity: 1;
-  }
+  #skip-btn:hover { opacity: 1; }
 
-  /* 网站 iframe 样式 */
+  /* 网站主窗口 */
   #main-frame { 
     width: 100%; height: 100%; border: none; display: block; 
-    opacity: 0; /* 初始透明，加载完后显示 */
+    opacity: 0; /* 初始透明 */
     transition: opacity 0.4s ease;
-    background-color: #8B1B0D; /* 防止加载中闪白 */
+    background-color: transparent; /* 【核心修改】去掉暗红底色，切页时不闪红 */
   }
-  #main-frame.loaded {
-    opacity: 1;
-  }
+  #main-frame.loaded { opacity: 1; }
 
-  /* 隐藏的全局音乐播放器 */
   #global-audio { display: none; }
 </style>
 </head>
 <body>
 
-  <!-- 加载等待屏幕 -->
   <div id="preloader">
     <div id="preloader-text">loading...</div>
     <div class="progress-container">
@@ -95,10 +78,9 @@
     <div id="skip-btn">skip?</div>
   </div>
 
-  <!-- 隐藏的全局音乐播放器 -->
   <audio id="global-audio"></audio>
-
-  <!-- 网站内容 -->
+  
+  <!-- 主网页 -->
   <iframe id="main-frame" src="homepage.html"></iframe>
 
   <script>
@@ -148,15 +130,22 @@
       setTimeout(() => {
         frame.classList.add('loaded'); 
         preloader.style.display = 'none'; 
-      }, 600);
+        
+        // 【新增】主页面加载完后，利用空闲时间偷偷预加载 aboutme.html
+        prefetchPages();
+      }, 600); 
     }
 
-    // 当 iframe 真的加载完毕时
+    // 当 iframe 加载完毕时触发
     frame.addEventListener('load', () => {
       if (isSkipped) return; 
       isLoaded = true;
       clearInterval(progressInterval);
-      enterSite();
+      
+      // 强制停留 1.2 秒，确保主页面的图片和字体都渲染完毕
+      setTimeout(() => {
+        enterSite();
+      }, 1200); 
     });
 
     // 点击 Skip
@@ -165,6 +154,15 @@
       isSkipped = true;
       enterSite();
     });
+
+    // 【核心功能】静默预加载其他页面，点进去秒开，绝不闪烁
+    function prefetchPages() {
+      // 把你所有的子页面都放进来
+      const pages = ['aboutme.html']; 
+      pages.forEach(page => {
+        fetch(page).catch(err => console.log('预加载页面失败', err));
+      });
+    }
 
     // ==========================================
     // 2. 全局音乐播放器逻辑
