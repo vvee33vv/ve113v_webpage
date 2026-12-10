@@ -12,7 +12,7 @@
   body, html { 
     margin: 0; padding: 0; width: 100%; height: 100%; 
     overflow: hidden; 
-    background: #8B1B0D; /* 暗红底色 */
+    background: #8B1B0D; /* 底层暗红 */
   }
 
   /* 预加载屏幕 */
@@ -39,26 +39,39 @@
   }
   #skip-btn:hover { opacity: 1; }
 
-  /* 双 Iframe 交叉层叠 */
+  /* ==========================================
+     双 Iframe 底层堆叠 (不用渐变，不用 opacity)
+     ========================================== */
   .site-frame { 
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%; 
     border: none; 
-    /* 背景色也改成暗红，彻底告别灰绿/白闪 */
-    background-color: #8B1B0D; 
     z-index: 1;
-    opacity: 1; 
+    background-color: transparent; 
   }
   
-  /* 当前显示的页面层级最高 */
+  /* 当前显示的页面在最上层 */
   .site-frame.active {
-    z-index: 3;
-  }
-  
-  /* 旧页面在底层，稍微变暗一点点可以增加切换质感 */
-  .site-frame:not(.active) {
     z-index: 2;
+  }
+
+  /* ==========================================
+     幕布滑行转场层 (Wipe Effect)
+     ========================================== */
+  #curtain {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #8B1B0D; /* 幕布颜色：暗红色 */
+    z-index: 99999;
+    /* 初始状态藏在屏幕右侧外面 */
+    transform: translateX(100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* 使用 transform 移动，极其流畅 */
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   #global-audio { display: none; }
@@ -74,9 +87,12 @@
 
   <audio id="global-audio"></audio>
   
-  <!-- 双 iframe -->
+  <!-- 网站内容 -->
   <iframe id="frame-a" class="site-frame active" src="homepage.html"></iframe>
   <iframe id="frame-b" class="site-frame"></iframe>
+
+  <!-- 纯色转场幕布 -->
+  <div id="curtain"></div>
 
   <script>
     // ==========================================
@@ -88,6 +104,7 @@
     const progressBar = document.getElementById('progress-bar');
     const preloaderText = document.getElementById('preloader-text');
     const skipBtn = document.getElementById('skip-btn');
+    const curtain = document.getElementById('curtain');
 
     let currentProgress = 0;
     let progressInterval = null;
@@ -132,56 +149,76 @@
     });
 
     // ==========================================
-    // 2. 核心：跨 Iframe 通信（无闪切页）
+    // 2. 跨 Iframe 通信与幕布滑行转场
     // ==========================================
     let activeFrame = frameA;
     let inactiveFrame = frameB;
+    let isAnimating = false; // 防连点保护
 
-    // 监听子页面发来的跳转请求
     window.addEventListener('message', function(event) {
       if (event.data && event.data.type === 'navigate') {
-        let url = event.data.url;
+        if (isAnimating) return; // 如果正在转场，忽略点击
         
+        let url = event.data.url;
         if (url === 'index.html' || url === './index.html' || url === '/') {
           url = 'homepage.html';
         }
         
-        // 如果点击的就是当前正在显示的页面，不做处理
         if (activeFrame.src.endsWith(url)) return;
 
-        switchPage(url);
+        switchPageWipe(url);
       }
     });
 
-    // 交叉切换核心
-    function switchPage(url) {
-      // 1. 在后台偷偷加载新页面
-      inactiveFrame.src = url;
-      
-      // 2. 等它完全加载完
-      inactiveFrame.onload = function() {
-        // 移除监听，防止多次触发
-        inactiveFrame.onload = null;
+    // 核心：幕布滑行切换
+    function switchPageWipe(url) {
+      isAnimating = true;
 
-        // 3. 把后台页面盖到前面，旧页面退居二线（但因为都设置了 opacity: 1，所以不会闪）
-        inactiveFrame.classList.add('active');
-        activeFrame.classList.remove('active');
+      // 1. 幕布从右侧滑入，盖住屏幕 (耗时 0.35s)
+      curtain.style.transform = 'translateX(0)';
 
-        // 4. 互换身份
-        let temp = activeFrame;
-        activeFrame = inactiveFrame;
-        inactiveFrame = temp;
+      // 2. 等幕布完全盖住后，开始偷偷加载新页面
+      setTimeout(() => {
+        inactiveFrame.src = url;
+        
+        inactiveFrame.onload = function() {
+          inactiveFrame.onload = null;
 
-        // 【关键修复】绝对不要去清空 inactiveFrame.src，让缓存留在内存里。
-        // 这样切回去的时候，瞬间就能显示，绝不会露出暗红底色！
+          // 3. 瞬间切换两个 iframe 的层级（此时幕布挡着，用户看不见）
+          inactiveFrame.classList.add('active');
+          activeFrame.classList.remove('active');
 
-        // 5. 通知新页面更新音乐面板
-        setTimeout(() => {
-          if (activeFrame.contentWindow && activeFrame.contentWindow.updateMusicPanelUI) {
-            activeFrame.contentWindow.updateMusicPanelUI();
-          }
-        }, 100);
-      };
+          // 4. 互换身份
+          let temp = activeFrame;
+          activeFrame = inactiveFrame;
+          inactiveFrame = temp;
+
+          // 5. 通知新页面更新音乐面板
+          setTimeout(() => {
+            if (activeFrame.contentWindow && activeFrame.contentWindow.updateMusicPanelUI) {
+              activeFrame.contentWindow.updateMusicPanelUI();
+            }
+          }, 100);
+
+          // 6. 幕布继续向左滑出屏幕 (耗时 0.35s)
+          // 稍微等 50ms，确保浏览器已经渲染了新页面
+          setTimeout(() => {
+            curtain.style.transform = 'translateX(-100%)';
+            
+            // 7. 等滑出动画彻底结束，把幕布瞬移回右侧，为下一次做准备
+            setTimeout(() => {
+              curtain.style.transition = 'none'; // 关闭动画
+              curtain.style.transform = 'translateX(100%)'; // 瞬移回右侧
+              // 强制重绘
+              void curtain.offsetWidth; 
+              curtain.style.transition = 'transform 0.35s cubic-bezier(0.4, 0, 0.2, 1)'; // 恢复动画
+              
+              isAnimating = false; // 允许下一次点击
+            }, 350);
+
+          }, 50);
+        };
+      }, 350);
     }
 
     // ==========================================
