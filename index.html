@@ -12,7 +12,7 @@
   body, html { 
     margin: 0; padding: 0; width: 100%; height: 100%; 
     overflow: hidden; 
-    background: #4a4a1c; /* 随便什么底色，反正在最下面，永远看不到 */
+    background: #8B1B0D; /* 暗红底色 */
   }
 
   /* 预加载屏幕 */
@@ -39,20 +39,25 @@
   }
   #skip-btn:hover { opacity: 1; }
 
-  /* 【核心】双 Iframe 交叉淡入淡出样式 */
+  /* 双 Iframe 交叉层叠 */
   .site-frame { 
     position: absolute;
     top: 0; left: 0;
     width: 100%; height: 100%; 
     border: none; 
-    transition: opacity 0.4s ease; /* 平滑过渡 */
-    opacity: 0; /* 默认透明 */
+    /* 背景色也改成暗红，彻底告别灰绿/白闪 */
+    background-color: #8B1B0D; 
     z-index: 1;
-    background: transparent; 
+    opacity: 1; 
   }
+  
   /* 当前显示的页面层级最高 */
   .site-frame.active {
-    opacity: 1;
+    z-index: 3;
+  }
+  
+  /* 旧页面在底层，稍微变暗一点点可以增加切换质感 */
+  .site-frame:not(.active) {
     z-index: 2;
   }
 
@@ -69,7 +74,7 @@
 
   <audio id="global-audio"></audio>
   
-  <!-- 双 iframe 容器 -->
+  <!-- 双 iframe -->
   <iframe id="frame-a" class="site-frame active" src="homepage.html"></iframe>
   <iframe id="frame-b" class="site-frame"></iframe>
 
@@ -110,8 +115,6 @@
       
       setTimeout(() => {
         preloader.style.display = 'none'; 
-        bindFrameLinks(frameA); // 绑定首页的点击拦截
-        prefetchPages(); // 预加载其他页面
       }, 600); 
     }
 
@@ -129,83 +132,56 @@
     });
 
     // ==========================================
-    // 2. 接管页面跳转，实现无闪烁切换（双 Iframe）
+    // 2. 核心：跨 Iframe 通信（无闪切页）
     // ==========================================
     let activeFrame = frameA;
     let inactiveFrame = frameB;
 
-    // 给 iframe 内的链接绑定点击事件
-    function bindFrameLinks(frameElement) {
-      try {
-        const doc = frameElement.contentDocument || frameElement.contentWindow.document;
+    // 监听子页面发来的跳转请求
+    window.addEventListener('message', function(event) {
+      if (event.data && event.data.type === 'navigate') {
+        let url = event.data.url;
         
-        // 劫持该页面里所有的点击事件
-        doc.addEventListener('click', function(e) {
-          const link = e.target.closest('a');
-          if (link && link.getAttribute('href')) {
-            let href = link.getAttribute('href');
+        if (url === 'index.html' || url === './index.html' || url === '/') {
+          url = 'homepage.html';
+        }
+        
+        // 如果点击的就是当前正在显示的页面，不做处理
+        if (activeFrame.src.endsWith(url)) return;
 
-            // 排除外部链接、锚点和空链接
-            if (href.startsWith('#') || href.startsWith('javascript:') || href.includes('://')) return;
-            
-            // 如果点的是首页的壳子，强行转到 homepage
-            if (href === 'index.html' || href === './index.html' || href === '/') {
-              href = 'homepage.html';
-            }
-
-            e.preventDefault(); // 阻止 iframe 自己刷新
-            
-            // 如果点击的是当前页面，啥也不干
-            if (activeFrame.src.endsWith(href)) return;
-
-            // 触发无闪烁切换
-            switchPage(href);
-          }
-        });
-      } catch (err) {
-        console.log("等待 iframe 加载或跨域拦截", err);
+        switchPage(url);
       }
-    }
+    });
 
-    // 核心：无闪烁切换逻辑
+    // 交叉切换核心
     function switchPage(url) {
       // 1. 在后台偷偷加载新页面
       inactiveFrame.src = url;
       
-      // 2. 等它加载完
+      // 2. 等它完全加载完
       inactiveFrame.onload = function() {
-        // 3. 瞬间把后台页面盖到前面来
+        // 移除监听，防止多次触发
+        inactiveFrame.onload = null;
+
+        // 3. 把后台页面盖到前面，旧页面退居二线（但因为都设置了 opacity: 1，所以不会闪）
         inactiveFrame.classList.add('active');
         activeFrame.classList.remove('active');
 
-        // 4. 互换身份，供下次使用
+        // 4. 互换身份
         let temp = activeFrame;
         activeFrame = inactiveFrame;
         inactiveFrame = temp;
 
-        // 5. 给新加载的页面绑定点击拦截
-        bindFrameLinks(activeFrame);
+        // 【关键修复】绝对不要去清空 inactiveFrame.src，让缓存留在内存里。
+        // 这样切回去的时候，瞬间就能显示，绝不会露出暗红底色！
 
-        // 6. 清理后台 iframe，释放内存
-        setTimeout(() => {
-          inactiveFrame.src = 'about:blank';
-        }, 400); // 等待透明度过渡动画结束
-
-        // 7. 通知新页面更新音乐面板状态（因为 iframe 变了）
+        // 5. 通知新页面更新音乐面板
         setTimeout(() => {
           if (activeFrame.contentWindow && activeFrame.contentWindow.updateMusicPanelUI) {
             activeFrame.contentWindow.updateMusicPanelUI();
           }
         }, 100);
       };
-    }
-
-    // 预加载
-    function prefetchPages() {
-      const pages = ['aboutme.html']; 
-      pages.forEach(page => {
-        fetch(page).catch(err => console.log('预加载失败', err));
-      });
     }
 
     // ==========================================
@@ -236,7 +212,6 @@
 
     audio.addEventListener('play', () => { sessionStorage.setItem('bgm_playing', 'true'); notifyChild(); });
     audio.addEventListener('pause', () => { sessionStorage.setItem('bgm_playing', 'false'); notifyChild(); });
-
     audio.addEventListener('ended', () => {
       currentIndex = (currentIndex + 1) % playlist.length;
       audio.src = playlist[currentIndex].src;
@@ -268,7 +243,6 @@
     };
 
     function notifyChild() {
-      // 通知当前激活的 iframe 更新 UI
       if (activeFrame && activeFrame.contentWindow && activeFrame.contentWindow.updateMusicPanelUI) {
         activeFrame.contentWindow.updateMusicPanelUI();
       }

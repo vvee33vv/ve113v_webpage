@@ -736,6 +736,27 @@ document.onmousedown = function md(e)
   if (window.__ChildPageInitialized__) return;
   window.__ChildPageInitialized__ = true;
 
+  // ==========================================
+  // 【新增核心】拦截点击，向父页面发送无闪跳转指令
+  // ==========================================
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('a');
+    if (link && link.getAttribute('href')) {
+      var href = link.getAttribute('href');
+      // 排除锚点、JS空链接、外部链接
+      if (href.startsWith('#') || href.startsWith('javascript:') || href.includes('://')) return;
+      
+      // 如果是在 iframe 里
+      if (window.parent && window.parent !== window) {
+        e.preventDefault(); // 阻止 iframe 自己刷新！
+        window.parent.postMessage({
+          type: 'navigate',
+          url: href
+        }, '*');
+      }
+    }
+  });
+
   // ---- 1. 星星特效 ----
   var savedSparkState = localStorage.getItem('vve_spark_enabled');
   var initialSparkState = savedSparkState === null ? true : (savedSparkState === 'true');
