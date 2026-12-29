@@ -1084,6 +1084,28 @@ input, textarea {
    text-transform: none;
    text-shadow: 3px 3px 0px rgba(154,13,16,0.50);
 }
+#wb_Heading9
+{
+   background-color: transparent;
+   background-image: none;
+   border: 0px solid #F4F47B;
+   border-radius: 0px;
+   margin: 0;
+   padding: 0;
+   text-align: left;
+}
+#Heading9
+{
+   color: #F4F47B;
+   font-family: "Uranus Pixel 11Px";
+   font-weight: normal;
+   font-style: normal;
+   font-size: 20px;
+   margin: 0;
+   text-align: left;
+   text-transform: none;
+   text-shadow: 3px 3px 0px rgba(154,13,16,0.50);
+}
   /* 基础样式 */
   #random-bg {
     width: 100%;
