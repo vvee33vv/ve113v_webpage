@@ -874,7 +874,7 @@ body
 {
    color: #9A0D10;
    font-family: Jokerman;
-   font-weight: bold;
+   font-weight: normal;
    font-style: normal;
    font-size: 20px;
    margin: 0;
@@ -906,7 +906,7 @@ body
 {
    color: #9A0D10;
    font-family: Jokerman;
-   font-weight: bold;
+   font-weight: normal;
    font-style: normal;
    font-size: 27px;
    margin: 0;
@@ -929,7 +929,7 @@ body
 {
    color: #9A0D10;
    font-family: Jokerman;
-   font-weight: bold;
+   font-weight: normal;
    font-style: normal;
    font-size: 27px;
    margin: 0;
@@ -952,7 +952,7 @@ body
 {
    color: #F4F47B;
    font-family: Jokerman;
-   font-weight: bold;
+   font-weight: normal;
    font-style: normal;
    font-size: 27px;
    margin: 0;
@@ -975,7 +975,7 @@ body
 {
    color: #F4F47B;
    font-family: Jokerman;
-   font-weight: bold;
+   font-weight: normal;
    font-style: normal;
    font-size: 27px;
    margin: 0;
@@ -998,7 +998,7 @@ body
 {
    color: #F4F47B;
    font-family: Jokerman;
-   font-weight: bold;
+   font-weight: normal;
    font-style: normal;
    font-size: 27px;
    margin: 0;
@@ -1054,7 +1054,7 @@ input, textarea {
 {
    color: #F4F47B;
    font-family: "Uranus Pixel 11Px";
-   font-weight: bold;
+   font-weight: normal;
    font-style: normal;
    font-size: 20px;
    margin: 0;
@@ -1076,7 +1076,7 @@ input, textarea {
 {
    color: #F4F47B;
    font-family: "Uranus Pixel 11Px";
-   font-weight: bold;
+   font-weight: normal;
    font-style: normal;
    font-size: 20px;
    margin: 0;
